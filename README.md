@@ -1,0 +1,145 @@
+# DimeScope: Mortgage & Finance
+
+An offline-first personal-finance calculator app for people in the United States, built with **React Native + Expo + TypeScript**. DimeScope includes **63 calculators** across mortgages, loans & debt, savings & investing, retirement, income & taxes, and budgeting, plus planning tools: goals, budget tracker, net-worth snapshots, and a loan tracker.
+
+> All calculations run on the device. No account, backend, cloud database, or paid API is used. Saved data lives in a local SQLite database.
+
+---
+
+## Highlights
+
+| Area | What's included |
+|---|---|
+| Mortgage & home (18) | Mortgage (PITI + PMI), amortization, extra payments, biweekly, refinance, affordability, offer comparison, points, ARM with caps, interest-only, PMI/FHA MIP/VA funding fee, rent vs. buy, home equity & LTV, HELOC, down-payment planner, closing costs & cash to close, sale proceeds, rental property |
+| Loans & debt (12) | Loan, auto (trade-in/negative equity/sales tax), personal (estimated APR), student, credit card payoff, minimum payments, snowball, avalanche, consolidation, balance transfer, DTI, loan comparison |
+| Savings & investing (15) | Compound interest, recurring investing, lump sum, investment goal, high-yield savings, CD (APY ↔ APR), emergency fund, college (529 label), inflation, real return, ROI, CAGR, DCA, dividends, Rule of 72 |
+| Retirement (4) | Retirement planner, 401(k) with match, IRA/Roth growth, FIRE |
+| Income & taxes (8) | Salary ↔ hourly, overtime, take-home pay (manual or bracket estimate), federal income tax (TY2025/2026 IRS tables), state tax (verified no-wage-tax states + labeled manual mode), self-employment tax, raise, income growth |
+| Budget & planning (6 + tools) | Budget planner, 50/30/20, net worth (+ dated snapshots), savings goal, subscriptions (+ renewal reminders), emergency budget; goal dashboard, budget tracker, net-worth tracker, loan tracker |
+| Platform features | Offline search with synonyms & typo tolerance, favorites, recently used (IDs only), saved scenarios (rename, duplicate, pin, delete), side-by-side comparison, PDF & CSV export, JSON backup/restore, local reminders, light/dark themes, glossary |
+| Monetization | Google AdMob via `react-native-google-mobile-ads`: adaptive banners, a labeled native ad, an optional rewarded unlock (enhanced PDF), Google UMP consent. Ads never block calculations. |
+
+---
+
+## Tech stack
+
+| Concern | Choice |
+|---|---|
+| Runtime | Expo SDK **57** (React Native 0.86, React 19.2, New Architecture), development builds |
+| Language | TypeScript 6, `strict` + `noUncheckedIndexedAccess` |
+| Navigation | Expo Router (file-based, `src/app`) with a 5-tab layout |
+| State | Zustand (app state, drafts), React Hook Form (forms), Zod 4 (validation) |
+| Storage | `expo-sqlite` with versioned migrations and typed repositories |
+| Precision | `decimal.js` (34 significant digits) for all amortizing-loan math |
+| Charts | Custom `react-native-svg` charts (donut, line/area, bar/stacked) sharing pure geometry with the PDF renderer |
+| Icons | `lucide-react-native` |
+| Export | `expo-print` (PDF), `expo-file-system` + `expo-sharing` (CSV/JSON) |
+| Ads | `react-native-google-mobile-ads` v17 + UMP |
+| Tests | Jest (`jest-expo`), React Native Testing Library v14, real SQLite via `node:sqlite` |
+
+Why custom SVG charts? Third-party chart libraries either require Skia (large native dependency) or lag behind new React Native releases. The required charts are simple, and owning the geometry lets the PDF export draw identical charts offline.
+
+---
+
+## Getting started
+
+### Prerequisites
+- Node.js 20+ (developed with Node 24) and npm
+- Android Studio / Android SDK (API 36 platform), **JDK 17**
+- An Android emulator or device with USB debugging
+
+### Install
+```bash
+npm install
+```
+
+### Run tests and checks
+```bash
+npm run verify        # typecheck + lint (zero warnings) + all tests
+npm test              # Jest only
+npm run typecheck
+npm run lint
+```
+
+### Run on Android (development build)
+AdMob is a native module, so the app runs in a **development build** — not Expo Go. (In Expo Go the app still works; ads are simply disabled.)
+
+```bash
+# Build and install a debug development build on a connected device/emulator
+npx expo run:android
+
+# Later, just start the dev server
+npm start
+```
+
+Windows note: set `JAVA_HOME` to a JDK 17 install (e.g. `C:\Program Files\Java\jdk-17`) before building.
+
+### Run in a web browser (for development)
+```bash
+npx expo start --web
+```
+On web there are no ads (the AdMob SDK is native-only). Data is stored in the browser with SQLite (OPFS). That requires cross-origin isolation headers, which `metro.config.js` sets for the dev server and the `expo-router` plugin in `app.config.ts` sets for hosted builds. Only one browser tab can have the database open at a time, so a second tab shows empty lists.
+
+### Build an APK manually
+```bash
+npx expo prebuild --platform android --clean
+cd android
+./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Release build (Android App Bundle)
+Recommended: **EAS Build** (handles signing in the cloud):
+```bash
+npx eas-cli@latest build --platform android --profile production
+```
+Local alternative: [plugins/withReleaseSigning.js](plugins/withReleaseSigning.js) signs release builds with the upload key when `DIMESCOPE_UPLOAD_STORE_FILE`, `DIMESCOPE_UPLOAD_STORE_PASSWORD`, `DIMESCOPE_UPLOAD_KEY_ALIAS` and `DIMESCOPE_UPLOAD_KEY_PASSWORD` are set in your **user-level** `gradle.properties` (`$GRADLE_USER_HOME`), never in the repo. Then:
+```bash
+cd android && ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before publishing.
+
+---
+
+## AdMob configuration
+
+**Version 1.x ships without ads.** Ads are off unless `ADS_ENABLED=true` is set at build time. With ads off, [react-native.config.js](react-native.config.js) keeps the AdMob SDK out of the native app, the `AD_ID` permission is removed, and the ad settings are hidden. To turn ads on (planned for version 2): set `ADS_ENABLED=true` plus the IDs below, publish an updated [privacy policy](docs/privacy-policy.html), and update the Play Console Ads, Advertising ID and Data safety answers.
+
+All IDs are read from environment variables in [app.config.ts](app.config.ts) — **nothing secret is committed**.
+
+| Variable | Purpose |
+|---|---|
+| `ADMOB_ANDROID_APP_ID` | AdMob **App ID** (`ca-app-pub-…~…`). Baked into the Android manifest at prebuild. |
+| `ADMOB_ANDROID_BANNER_ID` | Adaptive banner unit (`ca-app-pub-…/…`) |
+| `ADMOB_ANDROID_NATIVE_ID` | Native ad unit |
+| `ADMOB_ANDROID_REWARDED_ID` | Rewarded unit (optional enhanced PDF) |
+| `ADMOB_ANDROID_INTERSTITIAL_ID` | Reserved; interstitials are intentionally not shown |
+| `ADMOB_IOS_*` | iOS equivalents |
+| `ADS_FORCE_TEST_IDS=true` | Use Google test units in a release build (internal QA) |
+
+Behavior:
+- **Development (`__DEV__`) always uses Google's published test units** ([src/services/ads/adConfig.ts](src/services/ads/adConfig.ts)).
+- A release build with a missing unit ID **disables that placement** — it never falls back to a fake or test ID.
+- Without `ADMOB_ANDROID_APP_ID`, the Google sample App ID is used so development builds don't crash. **Set the real App ID for production.**
+- Never click your own production ads.
+
+For EAS, define these as EAS environment variables/secrets; for local builds, export them in the shell before `npx expo prebuild`.
+
+Consent: on launch (after the UI is interactive) the app calls UMP `gatherConsent()`, initializes the SDK **only if `canRequestAds` is true**, sets a PG content rating, and requests non-personalized ads when the user enables *Limit ad personalization* or declines personalization in the consent form. Configure your GDPR and US state-privacy messages in the AdMob console (**Privacy & messaging**).
+
+---
+
+## Offline behavior
+Everything except ads works in airplane mode: all calculators, search, saved scenarios, planning data, PDF/CSV export, backup/restore, and reminders. If ads can't load (offline, no consent, no fill), placements collapse and nothing waits on them.
+
+## Database
+SQLite file `dimescope.db`, schema v2. Tables: `user_preferences`, `saved_calculations`, `calculation_history`, `favorite_calculators`, `financial_goals`, `loan_accounts`, `payment_records`, `budget_categories`, `budget_entries`, `net_worth_snapshots`, `reminders`. Money in tracker tables is stored as **integer cents**. Migrations are forward-only and tested (including v1 → v2 upgrade). See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Documentation
+- [ARCHITECTURE.md](ARCHITECTURE.md) — structure, state, repositories, calculation engine, navigation, ads
+- [FINANCIAL_FORMULAS.md](FINANCIAL_FORMULAS.md) — formulas, conventions, rounding, edge cases, test references
+- [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md) — status of every feature
+- [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) — Google Play preparation
+- [STORE_LISTING.md](STORE_LISTING.md) — ASO and store-listing drafts
+
+## Disclaimer
+Calculations are estimates for informational purposes only and are not financial, investment, tax, or legal advice. DimeScope is an independent educational calculator — not a lender, broker, tax preparer, or financial adviser.
