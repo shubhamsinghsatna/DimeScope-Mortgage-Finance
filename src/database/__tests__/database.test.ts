@@ -1,6 +1,6 @@
-/**
- * @jest-environment node
- */
+// Runs in jest-expo's default environment like every other suite. A `@jest-environment node`
+// override breaks under pnpm (@babel/runtime is not resolvable from src/, and Expo's lazy
+// globals get required after teardown). node:sqlite loads fine in the default environment.
 import { setDbForTesting } from '../client';
 import { LATEST_SCHEMA_VERSION, MIGRATIONS, getSchemaVersion, migrate } from '../migrations';
 import { BackupError, clearLocalData, exportBackup, parseBackup, restoreBackup } from '../repositories/dataManagement';
