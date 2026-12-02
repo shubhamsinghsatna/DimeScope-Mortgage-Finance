@@ -59,7 +59,8 @@
     "verify": "pnpm run typecheck && pnpm run lint && pnpm test --ci",
     "prebuild:android": "expo prebuild --platform android --clean",
     "build:android:debug": "cd android && ./gradlew assembleDebug",
-    "build:android:release": "cd android && ./gradlew bundleRelease"
+    "check:ads": "node scripts/check-ads-config.js",
+    "build:android:release": "pnpm run check:ads && cd android && ./gradlew bundleRelease"
   },
   "private": true,
   "packageManager": "pnpm@12.25.1",

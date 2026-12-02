@@ -17,4 +17,10 @@ module.exports = defineConfig([
     files: ['jest.setup.ts', '**/__tests__/**'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
+  {
+    // Node CLI scripts (release checks) run outside the app and report to the terminal.
+    files: ['scripts/**/*.js'],
+    languageOptions: { globals: { __dirname: 'readonly', require: 'readonly', module: 'writable', process: 'readonly' } },
+    rules: { 'no-console': 'off' },
+  },
 ]);
