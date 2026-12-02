@@ -12,6 +12,12 @@ const { getConfig } = require('expo/config');
 
 const TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
 const projectRoot = path.resolve(__dirname, '..');
+
+// Load .env exactly as Expo does for prebuild and the Gradle build (shell variables win).
+// @expo/env is a dependency of expo, so resolve it from there (pnpm doesn't hoist it).
+const expoEnv = require(require.resolve('@expo/env', { paths: [path.dirname(require.resolve('expo/package.json'))] }));
+expoEnv.loadProjectEnv(projectRoot, { silent: true });
+
 const { exp } = getConfig(projectRoot, { skipSDKVersionRequirement: true, isPublicConfig: false });
 
 const problems = [];
@@ -25,7 +31,7 @@ if (extra.adsEnabled !== true) {
 const plugin = (exp.plugins ?? []).find((p) => Array.isArray(p) && p[0] === 'react-native-google-mobile-ads');
 const appId = plugin?.[1]?.androidAppId;
 if (!appId || appId.startsWith(TEST_PUBLISHER)) {
-  problems.push(`Android AdMob App ID is ${appId ? "Google's TEST ID" : 'missing'} (set PRODUCTION_ADMOB.androidAppId in app.config.ts).`);
+  problems.push(`Android AdMob App ID is ${appId ? "Google's TEST ID" : 'missing'} (set ADMOB_ANDROID_APP_ID in .env).`);
 } else if (!/^ca-app-pub-\d{16}~\d{10}$/.test(appId)) {
   problems.push(`Android AdMob App ID "${appId}" does not look like ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY.`);
 }
@@ -35,7 +41,7 @@ const str = (v) => (typeof v === 'string' && v.length > 0 ? v : null);
 const units = Object.fromEntries(['banner', 'native', 'rewarded'].map((p) => [p, str(extra.admob?.android?.[p])]));
 for (const placement of ['banner', 'native', 'rewarded']) {
   const id = units[placement];
-  if (!id) problems.push(`Ad unit "${placement}" is missing (set PRODUCTION_ADMOB.android${placement[0].toUpperCase()}${placement.slice(1)}).`);
+  if (!id) problems.push(`Ad unit "${placement}" is missing (set ADMOB_ANDROID_${placement.toUpperCase()}_ID in .env).`);
   else if (id.startsWith(TEST_PUBLISHER)) problems.push(`Ad unit "${placement}" is a TEST unit.`);
   else if (!/^ca-app-pub-\d{16}\/\d{10}$/.test(id)) problems.push(`Ad unit "${placement}" ("${id}") does not look like ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ.`);
 }

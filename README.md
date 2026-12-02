@@ -112,7 +112,11 @@ See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before publishing.
 
 **Ads are on from version 1.1.0** (version 1.0.0 had none). `ADS_ENABLED=false` builds the app without them: [react-native.config.js](react-native.config.js) then keeps the AdMob SDK out of the native app, the `AD_ID` permission is removed, and the ad settings are hidden.
 
-Production IDs are committed in `PRODUCTION_ADMOB` in [app.config.ts](app.config.ts). They aren't secrets, since they ship inside the app. Environment variables override them:
+Production IDs live in a git-ignored **`.env`** file. Copy [.env.example](.env.example) to `.env` and fill it in:
+```bash
+cp .env.example .env
+```
+Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. [app.config.ts](app.config.ts) reads the variables below, and values set in your shell override `.env`. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
 
 | Variable | Purpose |
 |---|---|

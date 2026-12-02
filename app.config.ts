@@ -7,8 +7,9 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * them: the AdMob SDK is then not linked at all (see react-native.config.js, which must
  * agree) and the AD_ID permission is removed.
  *
- * Production AdMob IDs live in PRODUCTION_ADMOB below. They are not secrets (they ship
- * inside the app), so they are committed. Environment variables override them:
+ * Production AdMob IDs come from the environment, normally a git-ignored `.env` file
+ * (copy `.env.example` to `.env`). Expo loads it for prebuild and for the config embedded
+ * during the Gradle build. Values already set in the shell win over `.env`.
  *   ADMOB_ANDROID_APP_ID          ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
  *   ADMOB_ANDROID_BANNER_ID       ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
  *   ADMOB_ANDROID_NATIVE_ID       ...
@@ -22,14 +23,6 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 // Google-published sample App IDs (https://developers.google.com/admob/android/test-ads).
 const TEST_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713";
 const TEST_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511";
-
-// TODO(ads): fill in from AdMob → Apps → DimeScope (Android). Interstitials are not used.
-const PRODUCTION_ADMOB = {
-  androidAppId: null as string | null,
-  androidBanner: null as string | null,
-  androidNative: null as string | null,
-  androidRewarded: null as string | null,
-};
 
 const clean = (value: string | undefined): string | undefined =>
   value && value.trim().length > 0 ? value.trim() : undefined;
@@ -148,10 +141,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           [
             "react-native-google-mobile-ads",
             {
-              androidAppId:
-                env("ADMOB_ANDROID_APP_ID") ??
-                PRODUCTION_ADMOB.androidAppId ??
-                TEST_ANDROID_APP_ID,
+              androidAppId: env("ADMOB_ANDROID_APP_ID") ?? TEST_ANDROID_APP_ID,
               iosAppId: env("ADMOB_IOS_APP_ID") ?? TEST_IOS_APP_ID,
               // Do not start measurement until the app has evaluated consent.
               delayAppMeasurementInit: true,
@@ -168,12 +158,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     admob: {
       forceTestIds: env("ADS_FORCE_TEST_IDS") === "true",
       android: {
-        banner:
-          env("ADMOB_ANDROID_BANNER_ID") ?? PRODUCTION_ADMOB.androidBanner,
-        native:
-          env("ADMOB_ANDROID_NATIVE_ID") ?? PRODUCTION_ADMOB.androidNative,
-        rewarded:
-          env("ADMOB_ANDROID_REWARDED_ID") ?? PRODUCTION_ADMOB.androidRewarded,
+        banner: env("ADMOB_ANDROID_BANNER_ID") ?? null,
+        native: env("ADMOB_ANDROID_NATIVE_ID") ?? null,
+        rewarded: env("ADMOB_ANDROID_REWARDED_ID") ?? null,
         interstitial: env("ADMOB_ANDROID_INTERSTITIAL_ID") ?? null,
       },
       ios: {
