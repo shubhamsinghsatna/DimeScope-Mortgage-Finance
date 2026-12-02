@@ -44,22 +44,30 @@ Why custom SVG charts? Third-party chart libraries either require Skia (large na
 ## Getting started
 
 ### Prerequisites
-- Node.js 20+ (developed with Node 24) and npm
+- Node.js 24 (CI uses 24) and pnpm 12 (pinned via `packageManager` in package.json; `corepack enable` picks it up)
 - Android Studio / Android SDK (API 36 platform), **JDK 17**
 - An Android emulator or device with USB debugging
 
 ### Install
 ```bash
-npm install
+pnpm install
 ```
 
 ### Run tests and checks
 ```bash
-npm run verify        # typecheck + lint (zero warnings) + all tests
-npm test              # Jest only
-npm run typecheck
-npm run lint
+pnpm run verify       # typecheck + lint (zero warnings) + all tests
+pnpm test             # Jest only
+pnpm run typecheck
+pnpm run lint
 ```
+
+### Branching and pull requests
+- `main` is the release branch. **Never push to `main` directly**; every change goes through a pull request.
+- Branch from the latest `main` with a prefix that describes the change: `feature/…`, `fix/…`, `chore/…`, `docs/…`.
+- Open a PR into `main`. [.github/workflows/pr-checks.yml](.github/workflows/pr-checks.yml) runs two checks on every PR, and both must pass before merging:
+  - **Typecheck, lint & tests:** `tsc`, ESLint with zero warnings, and the full Jest suite.
+  - **Expo doctor & web build:** `expo-doctor` and a web export that bundles every route.
+- To enforce this on GitHub, protect `main` (Settings → Branches): require a pull request and require both checks to pass.
 
 ### Run on Android (development build)
 AdMob is a native module, so the app runs in a **development build** — not Expo Go. (In Expo Go the app still works; ads are simply disabled.)
