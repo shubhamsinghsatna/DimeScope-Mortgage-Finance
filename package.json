@@ -56,12 +56,13 @@
     "test:watch": "jest --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "verify": "npm run typecheck && npm run lint && npm test -- --ci",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm test --ci",
     "prebuild:android": "expo prebuild --platform android --clean",
-    "build:android:debug": "cd android && gradlew assembleDebug",
-    "build:android:release": "cd android && gradlew bundleRelease"
+    "build:android:debug": "cd android && ./gradlew assembleDebug",
+    "build:android:release": "cd android && ./gradlew bundleRelease"
   },
   "private": true,
+  "packageManager": "pnpm@12.25.1",
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [
@@ -72,7 +73,9 @@
       "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
     },
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|lucide-react-native|decimal.js)"
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|lucide-react-native|decimal.js))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",

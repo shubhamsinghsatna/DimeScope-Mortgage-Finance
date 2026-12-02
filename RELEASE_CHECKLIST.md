@@ -23,7 +23,7 @@
 npx eas-cli@latest build --platform android --profile production   # produces an .aab
 ```
 or locally: `npx expo prebuild -p android --clean && cd android && ./gradlew bundleRelease` (with signing configured).
-- [ ] Run `npm run verify` before every release build.
+- [ ] Run `pnpm run verify` before every release build.
 
 ## 5. Play Console: policy declarations
 

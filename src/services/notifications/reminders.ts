@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { type Reminder, type ReminderSchedule, deleteReminder, listReminders, upsertReminder } from '@/database/repositories/planning';
@@ -18,7 +19,7 @@ Notifications.setNotificationHandler({
 
 async function ensureChannel() {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, { name: 'Reminders', importance: Notifications.AndroidImportance.DEFAULT });
+    await Notifications.setNotificationChannelAsync(CHANNEL_ID, { name: 'Reminders', importance: AndroidImportance.DEFAULT });
   }
 }
 

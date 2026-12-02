@@ -258,7 +258,7 @@ export default function SavedTab() {
               onAction={query ? undefined : () => openCalculator('mortgage')}
             />
           }
-          ListFooterComponent={items.length > 0 ? <AdBanner placement="saved" /> : null}
+          ListFooterComponent={items.length > 0 ? <AdBanner placement="saved" /> : undefined}
         />
       ) : (
         <FlatList

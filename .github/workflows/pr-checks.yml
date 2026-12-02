@@ -1,0 +1,74 @@
+name: PR checks
+
+# Runs on every pull request into main (and on main itself after a merge),
+# so nothing reaches main without passing typecheck, lint, tests and Expo checks.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  verify:
+    name: Typecheck, lint & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Lint
+        run: pnpm run lint
+
+      # Note: no "--" here. pnpm forwards a literal "--" to Jest, which then runs zero tests and still passes.
+      - name: Tests
+        run: pnpm test --ci
+
+  expo:
+    name: Expo doctor & web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Catches SDK-incompatible package versions and config problems.
+      - name: Expo doctor
+        run: pnpm dlx expo-doctor
+
+      # Proves the JS bundle (all routes) compiles with the current SDK and Metro config.
+      - name: Web export
+        run: pnpm exec expo export --platform web --output-dir dist
