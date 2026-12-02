@@ -50,7 +50,7 @@ PLAN AND COMPARE
 • Fast search, favorites, a plain-English glossary, and light/dark themes
 
 PRIVATE BY DESIGN
-Your calculations and saved plans are stored on your device. DimeScope works offline. It is free, with no ads, no account and no tracking.
+Your calculations and saved plans are stored on your device and are never shared with advertisers. Every calculator works offline, with no account or sign-up. DimeScope is free and supported by ads.
 
 IMPORTANT
 DimeScope is an independent educational calculator. It is not a lender, broker, tax preparer, or financial adviser, and it does not offer loans or financial products. Results are estimates based on the information you enter and are not financial, investment, tax, or legal advice.
@@ -72,6 +72,9 @@ Category: **Finance**. Tags: Calculator, Personal finance, Budgeting, Loans.
 
 ## Feature graphic concept (1024×500)
 Brand-green gradient with the DimeScope lens mark on the left (`assets/store/feature-graphic-base.png`). Add the right-aligned title "DimeScope" and the subtitle "Mortgage & Finance Calculators" in white. Keep the center 70% free of essential text.
+
+## Release notes: 1.1.0
+DimeScope stays free with the help of ads, which appear away from your inputs and results. Your calculations stay on your device and are never shared with advertisers. You can manage ad choices in Settings → Privacy choices. Includes performance and stability updates.
 
 ## Release notes: 1.0.0
 Welcome to DimeScope! 63 private, offline calculators for mortgages, loans, debt payoff, savings, retirement, income, and budgeting, with saved scenarios, side-by-side comparisons, PDF/CSV export, and planning tools.

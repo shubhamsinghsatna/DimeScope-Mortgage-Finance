@@ -8,33 +8,36 @@
 ## 2. Signing
 - [ ] Enroll in **Play App Signing** (recommended).
 - [ ] Generate an upload key. With EAS (`eas credentials`), or locally with `keytool -genkeypair -v -storetype PKCS12 -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000`.
-- [ ] Never commit keystores or passwords (`*.jks`, `*.keystore` and `.env*.local` are git-ignored).
+- [ ] Never commit keystores or passwords (`*.jks`, `*.keystore`, `.env` and `.env.*` are git-ignored; only `.env.example` is committed).
 
-## 3. Production AdMob setup (version 2 only — skip while `ADS_ENABLED` is off)
-- [ ] Create the app in AdMob and copy the **App ID** → `ADMOB_ANDROID_APP_ID`.
-- [ ] Create ad units: adaptive banner, native advanced, rewarded → `ADMOB_ANDROID_BANNER_ID`, `ADMOB_ANDROID_NATIVE_ID`, `ADMOB_ANDROID_REWARDED_ID`.
-- [ ] **Privacy & messaging**: publish a GDPR consent message and a US state regulations (CCPA/CPRA and similar) message for this app.
-- [ ] Set the content rating maximum to match the app (the code requests `PG`).
-- [ ] Publish **app-ads.txt** on the developer website listed in Play Console (`google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`), then verify it in AdMob.
-- [ ] Verify release builds do **not** use test IDs (Settings → About must not say "test ads"), and never click your own live ads. Register test devices for QA.
+## 3. Production AdMob setup (from 1.1.0; skip only for an `ADS_ENABLED=false` build)
+- [ ] Create the app in AdMob (Android; link it to the Play listing if the app is already live) and copy the **App ID** into `ADMOB_ANDROID_APP_ID` in `.env` (create it with `cp .env.example .env`).
+- [ ] Create ad units: **Banner** (used as an adaptive anchored banner), **Native advanced** and **Rewarded**. Copy them into `ADMOB_ANDROID_BANNER_ID`, `ADMOB_ANDROID_NATIVE_ID` and `ADMOB_ANDROID_REWARDED_ID` in `.env`.
+- [ ] **Privacy & messaging**: create and **publish** a European regulations (GDPR) message and a US state regulations message for this app. Without a published message, users in those regions can't consent and see no ads.
+- [ ] Blocking controls: set the maximum ad content rating to **PG** (the code also requests PG). Consider blocking sensitive categories that don't suit a finance app, such as gambling and get-rich-quick.
+- [ ] Publish **app-ads.txt** at the root of the developer website listed in Play Console (template: [docs/app-ads.txt](docs/app-ads.txt), with your `pub-` ID filled in), then verify it in AdMob.
+- [ ] Add your own phone as an AdMob test device. Never click your own live ads.
+- [ ] Verify release builds do **not** use test IDs: `pnpm run check:ads` passes, and Settings → About does not say "Test ads enabled".
 
 ## 4. Build
+Local (the chosen path; the upload key must be configured as in the README):
 ```bash
-npx eas-cli@latest build --platform android --profile production   # produces an .aab
+pnpm run verify
+pnpm run prebuild:android            # regenerates android/ (re-create android/local.properties afterwards)
+pnpm run build:android:release       # runs check:ads, then ./gradlew bundleRelease
 ```
-or locally: `npx expo prebuild -p android --clean && cd android && ./gradlew bundleRelease` (with signing configured).
-- [ ] Run `pnpm run verify` before every release build.
+- [ ] The bundle is at `android/app/build/outputs/bundle/release/app-release.aab`. Check its `versionCode` is higher than every upload so far.
 
 ## 5. Play Console: policy declarations
 
-### Version 1.x (no ads)
+### Version 1.0.0 (no ads)
 - [ ] **Privacy policy URL**: host [docs/privacy-policy.html](docs/privacy-policy.html) publicly (e.g. on tfptechnologies.in) and set `PRIVACY_POLICY_URL`.
 - [ ] **Ads**: "No, my app does not contain ads."
 - [ ] **Advertising ID**: "No" (the `AD_ID` permission is removed while `ADS_ENABLED` is off).
 - [ ] **Data safety**: "Does your app collect or share any of the required user data types?" → **No**. Data never leaves the device; exports happen only when the user chooses to share a file. No account, so no account-deletion URL is needed.
 
-### Version 2 (with AdMob), when ads are added
-- [ ] Update the privacy policy *before* release (it promises this), then set Ads = Yes and Advertising ID = Yes.
+### Version 1.1.0 and later (with AdMob)
+- [ ] Upload the updated [privacy policy](docs/privacy-policy.html) to the same public URL **before** 1.1.0 goes live (the 1.0.0 policy promised this). Then set Ads = Yes and Advertising ID = Yes (purposes: advertising, analytics). Exact answers are in [docs/PLAY_STORE_ASSETS.md](docs/PLAY_STORE_ASSETS.md) §D2.
 - [ ] **Data safety form**: suggested answers (verify against current SDK documentation):
   - Data collected by the app itself: **None.** Financial inputs stay on the device and are not transmitted.
   - Data collected by the Google Mobile Ads SDK: device or other IDs (advertising ID), approximate location derived from IP, app interactions, diagnostics, and crash logs. Purposes: advertising or marketing, analytics, fraud prevention. Shared with Google.

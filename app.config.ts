@@ -3,23 +3,21 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 /**
  * DimeScope app configuration.
  *
- * AdMob identifiers are read from environment variables so that production IDs
- * never need to be committed. When a variable is missing, Google's published
- * TEST identifiers are used (safe for development; they never generate revenue).
+ * Ads (Google AdMob) are ON from version 1.1.0. Set ADS_ENABLED=false to build without
+ * them: the AdMob SDK is then not linked at all (see react-native.config.js, which must
+ * agree) and the AD_ID permission is removed.
  *
- * Ads are OFF unless ADS_ENABLED=true. With ads off (version 1.x), the AdMob SDK is not
- * linked into the native app at all (see react-native.config.js) and the AD_ID
- * permission is removed, so the build contains no advertising code.
- *
- * Production setup (see README.md → "AdMob configuration"):
- *   ADS_ENABLED=true
+ * Production AdMob IDs come from the environment, normally a git-ignored `.env` file
+ * (copy `.env.example` to `.env`). Expo loads it for prebuild and for the config embedded
+ * during the Gradle build. Values already set in the shell win over `.env`.
  *   ADMOB_ANDROID_APP_ID          ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
- *   ADMOB_IOS_APP_ID              ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
  *   ADMOB_ANDROID_BANNER_ID       ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
  *   ADMOB_ANDROID_NATIVE_ID       ...
  *   ADMOB_ANDROID_REWARDED_ID     ...
- *   ADMOB_ANDROID_INTERSTITIAL_ID ...
  *   ADS_FORCE_TEST_IDS=true       use test units even in a release build (internal QA)
+ *
+ * While an ID is missing, development builds use Google's TEST IDs (no revenue), and
+ * `pnpm run check:ads` (run by `build:android:release`) refuses to build a release.
  */
 
 // Google-published sample App IDs (https://developers.google.com/admob/android/test-ads).
@@ -53,14 +51,15 @@ const ENV = {
 };
 const env = (key: keyof typeof ENV): string | undefined => ENV[key];
 
-const ADS_ENABLED = env("ADS_ENABLED") === "true";
+// Must match react-native.config.js.
+const ADS_ENABLED = env("ADS_ENABLED") !== "false";
 const PACKAGE_ID = "in.tfptechnologies.dimescope";
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "DimeScope",
   slug: "dimescope",
-  version: "1.0.0",
+  version: "1.1.0",
   scheme: "dimescope",
   orientation: "default",
   icon: "./assets/icon.png",
@@ -75,7 +74,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: env("ANDROID_PACKAGE") ?? PACKAGE_ID,
-    versionCode: Number(env("ANDROID_VERSION_CODE") ?? 1),
+    // Must be higher than every versionCode already uploaded to Play (1.0.0 was 1).
+    versionCode: Number(env("ANDROID_VERSION_CODE") ?? 2),
     adaptiveIcon: {
       backgroundColor: "#008968",
       foregroundImage: "./assets/android-icon-foreground.png",

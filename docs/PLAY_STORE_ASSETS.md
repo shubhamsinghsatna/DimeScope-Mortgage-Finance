@@ -168,7 +168,25 @@ A YouTube URL (public or unlisted, ads off, ~30 s). Simple screen recording of: 
 | Website | `https://tfptechnologies.in` (or your DimeScope page) |
 | External marketing | your choice |
 
-### D. App content (Policy → App content): version 1, no ads
+### D2. App content changes for version 1.1.0 (with AdMob ads)
+Update these **before** sending 1.1.0 for review. Everything else stays as in D.
+
+| Section | Answer |
+|---|---|
+| Privacy policy | Upload the updated `docs/privacy-policy.html` (effective December 2, 2026) to the same public URL |
+| Ads | **Yes, my app contains ads** |
+| Advertising ID | **Yes**. Purpose: **Advertising or marketing** (and **Analytics**, which the Google Mobile Ads SDK also uses it for) |
+| Data safety: collects or shares data? | **Yes** |
+| Data safety: data types (collected **and shared**, by the Google Mobile Ads SDK) | **Location → Approximate location** (from IP address); **App activity → App interactions**; **App info and performance → Crash logs, Diagnostics**; **Device or other IDs** (advertising ID, app set ID) |
+| Data safety: purposes | **Advertising or marketing**, **Analytics**, **Fraud prevention, security, and compliance** |
+| Data safety: required or optional | Device IDs and app interactions are **required** for ads; approximate location and diagnostics are collected automatically. Mark the data as **not ephemeral**. Users control personalization through the consent message |
+| Data safety: encrypted in transit | **Yes** |
+| Data safety: users can request deletion | **No account exists**, so answer no for account deletion. Local data deletion is in Settings → Your data |
+| Target audience | Keep **18 and over**. Do **not** add under-13 groups (ads are not configured for children) |
+
+Re-check Google's current "Google Mobile Ads SDK data disclosure" page before submitting, in case Google has changed what the SDK collects.
+
+### D. App content (Policy → App content): version 1.0.0, no ads
 | Section | Answer |
 |---|---|
 | Privacy policy | Public URL of `docs/privacy-policy.html` once uploaded to your site |
