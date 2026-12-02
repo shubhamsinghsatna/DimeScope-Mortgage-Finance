@@ -1,7 +1,7 @@
 import { Stack, router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -126,7 +126,7 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
   const [isExample, setIsExample] = useState(!savedId && !draft);
   const [dialog, setDialog] = useState<'save' | 'saveAs' | 'export' | 'reset' | null>(null);
   const [saving, setSaving] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const resultsY = useRef(0);
 
   const initial = useMemo<Values>(() => (def ? (draft && !savedId ? draft : def.defaults()) : {}), [def, savedId]); // eslint-disable-line react-hooks/exhaustive-deps

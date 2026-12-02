@@ -50,9 +50,9 @@ export default function SearchScreen() {
             <AppText variant="caption" color="muted" accessibilityLiveRegion="polite">
               {results.length} result{results.length === 1 ? '' : 's'}
             </AppText>
-          ) : null
+          ) : undefined
         }
-        ListEmptyComponent={q ? <EmptyState icon="search" title="No calculators found" message={`Nothing matched "${q}". Try a broader word like mortgage, loan, or savings.`} /> : null}
+        ListEmptyComponent={q ? <EmptyState icon="search" title="No calculators found" message={`Nothing matched "${q}". Try a broader word like mortgage, loan, or savings.`} /> : undefined}
       />
     </SafeAreaView>
   );
