@@ -49,3 +49,7 @@ yarn-error.*
 *.apk
 .claude/launch.json
 .claude/settings.local.json
+# @generated expo skills start
+.agents/skills/expo-sqlite
+.claude/skills/expo-sqlite
+# @generated expo skills end
