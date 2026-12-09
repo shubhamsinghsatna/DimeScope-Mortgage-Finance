@@ -116,7 +116,7 @@ Production IDs live in a git-ignored **`.env`** file. Copy [.env.example](.env.e
 ```bash
 cp .env.example .env
 ```
-Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. Static settings live in [app.json](app.json); [app.config.ts](app.config.ts) extends it and reads the variables below, and values set in your shell override `.env`. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
+Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. Static settings live in [app.json](app.json); [app.config.ts](app.config.ts) extends it and reads the variables below, and values set in your shell override `.env`. EAS builds do not upload `.env`, so the same variables are stored as EAS environment variables in `development`, `preview` and `production` (`eas env:list --environment production`); every EAS profile builds with the real ad units. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
 
 | Variable | Purpose |
 |---|---|
@@ -128,6 +128,8 @@ Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded duri
 | `ADMOB_IOS_*` | iOS equivalents |
 | `ADS_ENABLED=false` | Build without ads |
 | `ADS_FORCE_TEST_IDS=true` | Use Google test units in a release build (internal QA) |
+| `ADS_DEV_USE_PRODUCTION_IDS` | `true` (default in `.env.example`): development builds use the real units too. `false` switches them to Google's test units |
+| `ADMOB_TEST_DEVICE_IDS` | Comma-separated AdMob test device IDs (from logcat). Real ads on these phones are labelled "Test Ad" and are safe to tap |
 
 Behavior:
 - **Development (`__DEV__`) always uses Google's published test units** ([src/services/ads/adConfig.ts](src/services/ads/adConfig.ts)).

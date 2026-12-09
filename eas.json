@@ -5,14 +5,15 @@
   },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "ADS_FORCE_TEST_IDS": "true" }
+      "android": { "buildType": "apk" }
     },
     "production": {
       "environment": "production",
