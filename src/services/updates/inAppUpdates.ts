@@ -29,7 +29,7 @@ function load(): UpdatesModule | null {
 
 let checkedThisLaunch = false;
 
-/** Called once after startup: shows Google Play's update dialog if a newer version exists. */
+/** Fallback when Remote Config isn't available: shows Google Play's update dialog if a newer version exists. */
 export async function promptForUpdateOnLaunch(): Promise<void> {
   if (checkedThisLaunch) return;
   checkedThisLaunch = true;
@@ -39,6 +39,23 @@ export async function promptForUpdateOnLaunch(): Promise<void> {
     await mod.checkAndStartUpdate();
   } catch {
     // Not installed from Play, offline, or Play services unavailable — never block the app.
+  }
+}
+
+/**
+ * Starts Google Play's update flow if Play has a newer version (immediate = full screen,
+ * otherwise flexible). Returns false when Play can't offer one (not a Play install,
+ * offline, or the release hasn't reached this device yet).
+ */
+export async function startPlayUpdate(immediate: boolean): Promise<boolean> {
+  const mod = load();
+  if (!mod) return false;
+  try {
+    const result = await mod.checkForUpdate();
+    if (!result.updateAvailable) return false;
+    return await mod.startUpdate(immediate);
+  } catch {
+    return false;
   }
 }
 

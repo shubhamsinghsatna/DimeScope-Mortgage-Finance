@@ -60,8 +60,9 @@ describe('migrations', () => {
     await old.runAsync("INSERT INTO user_preferences (id, theme, created_at, updated_at) VALUES (1, 'dark', 'x', 'x')");
     const r = await migrate(old);
     expect(r).toEqual({ from: 1, to: LATEST_SCHEMA_VERSION });
-    const row = await old.getFirstAsync<{ theme: string; limit_ad_personalization: number }>('SELECT * FROM user_preferences');
-    expect(row).toEqual(expect.objectContaining({ theme: 'dark', limit_ad_personalization: 0 }));
+    const row = await old.getFirstAsync<{ theme: string; limit_ad_personalization: number; share_analytics: number }>('SELECT * FROM user_preferences');
+    // Upgraded users keep analytics on by default and can turn it off in Settings.
+    expect(row).toEqual(expect.objectContaining({ theme: 'dark', limit_ad_personalization: 0, share_analytics: 1 }));
     old.close();
   });
   it('refuses a database created by a newer app version', async () => {
@@ -116,10 +117,11 @@ describe('favorites, history, preferences', () => {
   });
   it('round-trips preferences, defaulting on first launch', async () => {
     expect(await getPreferences()).toEqual(DEFAULT_PREFERENCES);
-    await savePreferences({ ...DEFAULT_PREFERENCES, theme: 'dark', decimalPreference: 'whole' });
+    await savePreferences({ ...DEFAULT_PREFERENCES, theme: 'dark', decimalPreference: 'whole', shareAnalytics: false });
     const p = await getPreferences();
     expect(p.theme).toBe('dark');
     expect(p.decimalPreference).toBe('whole');
+    expect(p.shareAnalytics).toBe(false);
   });
 });
 

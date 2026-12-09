@@ -65,7 +65,7 @@
   <header>
     <div class="app">DimeScope</div>
     <h1>Privacy Policy</h1>
-    <p class="meta">Effective date: December 2, 2026 · Applies to DimeScope version 1.1 and later for Android</p>
+    <p class="meta">Effective date: December 9, 2026 · Applies to DimeScope version 1.1 and later for Android</p>
   </header>
 
   <p>This Privacy Policy explains how <strong>TFP Technologies</strong> ("we", "us", "our") handles information in <strong>DimeScope</strong> (the "App"), a personal-finance calculator app. Please read it together with the in-app privacy summary (Settings → Privacy policy).</p>
@@ -73,7 +73,8 @@
   <div class="summary">
     <h2>The short version</h2>
     <ul>
-      <li>We (TFP Technologies) do <strong>not</strong> collect, receive, store, sell, or share your personal or financial information.</li>
+      <li>We (TFP Technologies) do <strong>not</strong> collect, receive, store, sell, or share your financial information or anything that identifies you by name.</li>
+      <li>If you allow it, the App sends <strong>anonymous usage statistics</strong> (which screens and features are used, never the numbers you enter) to Google Analytics for Firebase, which we see in aggregate. You can turn this off in Settings → "Share usage analytics" (Section 5).</li>
       <li>Everything you enter stays <strong>only on your device</strong>. No account or sign-up is needed. Your calculations are <strong>never</strong> shared with advertisers.</li>
       <li>From version 1.1, the App is free and <strong>shows ads from Google AdMob</strong>. Google's ad software collects some device and usage information, including your advertising ID, to show and measure ads (Section 5).</li>
       <li>Where the law requires it, you are asked for consent before personalized ads are shown, and you can change your choice at any time in Settings → Privacy choices.</li>
@@ -83,7 +84,8 @@
 
   <section>
     <h2>1. Information we collect</h2>
-    <p>We do not collect any information from or about you through the App. The App has no user accounts and no servers of ours, and it does not send your data to TFP Technologies.</p>
+    <p>The App has no user accounts and no servers of ours, and it never sends your financial data, saved calculations, or planning data to TFP Technologies or anyone else.</p>
+    <p>If you allow usage analytics, the App sends anonymous usage statistics to <strong>Google Analytics for Firebase</strong>, which we can view only in aggregate. The App also checks <strong>Firebase Remote Config</strong> to find out whether an update is available. Section 5 explains both.</p>
     <p>Specifically, we do not collect your name, email address, phone number, contacts, photos, precise location, bank or card details, or financial account credentials. The App does not connect to bank accounts.</p>
     <p>The App includes Google's advertising software (the Google Mobile Ads SDK), which collects certain information directly for Google when ads are shown. That information goes to Google, not to us. Section 5 explains what it is and the choices you have.</p>
   </section>
@@ -141,8 +143,18 @@
     </ul>
     <p>We do not sell your personal information. Under some US state laws, sharing information with ad providers for targeted advertising may count as "selling" or "sharing". You can opt out through the consent message or by turning on "Limit ad personalization".</p>
     <p>The App asks Google to show only ads suitable for a general audience (rated up to "PG") and limits full-screen ads to exports and saving calculations.</p>
+    <h3>Google Analytics for Firebase (usage analytics)</h3>
+    <p>To understand which calculators and features are used and to fix problems, the App uses Google Analytics for Firebase (Google LLC, or Google Ireland Limited for users in the EEA, UK, and Switzerland). While "Share usage analytics" is on, it records:</p>
+    <ul>
+      <li><strong>App activity:</strong> screens viewed, calculators opened, that a calculation was saved or exported (and the export format), and responses to update prompts.</li>
+      <li><strong>App and device information:</strong> app version, device model, operating system version, language, and approximate country derived from your IP address.</li>
+      <li><strong>A random app-instance ID</strong> created for the App on your device. It is not your advertising ID; the App turns off advertising-ID collection for analytics.</li>
+    </ul>
+    <p>It never records the numbers you enter, the names or notes you give saved calculations, or any planning data. Where the law requires consent (for example in the EEA and UK), analytics stores data on your device only if you allowed it in Google's consent message; otherwise Google receives only cookieless, aggregate signals. You can turn usage analytics off at any time in <strong>Settings → "Share usage analytics"</strong>, which stops collection immediately. See <a href="https://firebase.google.com/support/privacy" rel="noopener">Privacy and Security in Firebase</a>.</p>
+    <h3>Firebase Remote Config (update notices)</h3>
+    <p>When the App starts, it asks Firebase Remote Config (at most about once an hour) whether a newer version should be offered or is required. This request includes a Firebase installation ID, the App's version, and basic device information such as language. It contains none of your financial data. If an update is offered, the App shows a notice and uses Google Play to install it.</p>
     <h3>Google Play</h3>
-    <p>To let you know when a new version is available, the App uses Google Play's in-app update feature. The check is performed by the Google Play Store app on your device; the App does not send any of your information as part of it.</p>
+    <p>To install updates, the App uses Google Play's in-app update feature. The check is performed by the Google Play Store app on your device; the App does not send any of your information as part of it.</p>
     <p>The App is distributed through Google Play. Google may collect information about app downloads, installs, and device crashes as part of operating Google Play and Android, as described in <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. We may see aggregated, non-identifying statistics that Google Play provides to developers, such as the number of installs.</p>
   </section>
 
@@ -153,7 +165,7 @@
       <li>In the App: <strong>Settings → Your data</strong>, where you can delete saved calculations, clear history and favorites, delete planning data, or erase all local data.</li>
       <li>By clearing the App's storage in Android settings, or by uninstalling the App, which removes its local data.</li>
     </ul>
-    <p>Because we do not hold any of your data, there is nothing for us to delete on our side. Information collected by Google's ad software is kept by Google under its own retention policies. You can manage it through your Google account and your device's ad settings.</p>
+    <p>We do not hold your financial or planning data, so there is nothing of that kind for us to delete on our side. Usage analytics are kept in Google Analytics for the period set in our data-retention setting (at most 14 months) and then deleted; uninstalling the App resets its app-instance ID. Information collected by Google's ad software is kept by Google under its own retention policies. You can manage it through your Google account and your device's ad settings.</p>
   </section>
 
   <section>
@@ -168,7 +180,7 @@
 
   <section>
     <h2>9. Your rights</h2>
-    <p>Depending on where you live, privacy laws may give you rights to access, correct, or delete personal data, or to object to its use. Because we do not collect or hold personal data through the App, we generally have no personal data to provide, correct, or delete. You control all App data directly on your device. For information collected by Google's ad software, use the ad choices in Section 5 or contact Google through its privacy policy. If you have a question or request, contact us using the details below.</p>
+    <p>Depending on where you live, privacy laws may give you rights to access, correct, or delete personal data, or to object to its use. We do not hold your financial data or anything that identifies you by name, so we generally have no personal data to provide or correct. You control all App data directly on your device. Usage analytics are tied only to a random app-instance ID: you can stop them with Settings → "Share usage analytics", and you can ask us to delete analytics data linked to your device using the contact details below. For information collected by Google's ad software, use the ad choices in Section 5 or contact Google through its privacy policy. If you have a question or request, contact us using the details below.</p>
   </section>
 
   <section>
@@ -179,6 +191,7 @@
   <section>
     <h2>11. Changes to this policy</h2>
     <p>We may update this policy from time to time. Before we release a version that changes what information is collected or who receives it, we will update this policy, post it at this address with a new effective date, and update the in-app privacy summary.</p>
+    <p><strong>What changed on December 9, 2026:</strong> version 1.1 adds optional anonymous usage analytics (Google Analytics for Firebase) and update notices (Firebase Remote Config). We updated the short version and Sections 1, 5, 6, and 9.</p>
     <p><strong>What changed on December 2, 2026:</strong> version 1.1 adds ads from Google AdMob. We added the advertising details in Sections 1, 3, 5, 6, 8, and 9. Version 1.0 contained no ads.</p>
   </section>
 

@@ -77,6 +77,8 @@ export interface UserPreferences {
   notifications: NotificationPreferences;
   /** Request non-personalized ads only. */
   limitAdPersonalization: boolean;
+  /** Send anonymous usage analytics (screens and features used, never entered values). */
+  shareAnalytics: boolean;
   updatedAt: string | null;
 }
 
@@ -87,6 +89,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   decimalPreference: 'cents',
   notifications: { enabled: false, hour: 9, minute: 0 },
   limitAdPersonalization: false,
+  shareAnalytics: true,
   updatedAt: null,
 };
 
@@ -97,6 +100,7 @@ interface PrefRow {
   decimal_preference: string;
   notification_preferences: string;
   limit_ad_personalization: number;
+  share_analytics?: number;
   updated_at: string;
 }
 
@@ -117,6 +121,7 @@ export async function getPreferences(): Promise<UserPreferences> {
     decimalPreference: row.decimal_preference === 'whole' ? 'whole' : 'cents',
     notifications,
     limitAdPersonalization: row.limit_ad_personalization === 1,
+    shareAnalytics: row.share_analytics !== 0,
     updatedAt: row.updated_at,
   };
 }
@@ -125,11 +130,22 @@ export async function savePreferences(prefs: UserPreferences): Promise<void> {
   const db = await getDb();
   const now = nowIso();
   await db.runAsync(
-    `INSERT INTO user_preferences (id, theme, currency, locale, decimal_preference, notification_preferences, limit_ad_personalization, created_at, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO user_preferences (id, theme, currency, locale, decimal_preference, notification_preferences, limit_ad_personalization, share_analytics, created_at, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET theme = excluded.theme, currency = excluded.currency, locale = excluded.locale,
        decimal_preference = excluded.decimal_preference, notification_preferences = excluded.notification_preferences,
-       limit_ad_personalization = excluded.limit_ad_personalization, updated_at = excluded.updated_at`,
-    [prefs.theme, prefs.currency, prefs.locale, prefs.decimalPreference, JSON.stringify(prefs.notifications), prefs.limitAdPersonalization ? 1 : 0, now, now],
+       limit_ad_personalization = excluded.limit_ad_personalization, share_analytics = excluded.share_analytics,
+       updated_at = excluded.updated_at`,
+    [
+      prefs.theme,
+      prefs.currency,
+      prefs.locale,
+      prefs.decimalPreference,
+      JSON.stringify(prefs.notifications),
+      prefs.limitAdPersonalization ? 1 : 0,
+      prefs.shareAnalytics ? 1 : 0,
+      now,
+      now,
+    ],
   );
 }

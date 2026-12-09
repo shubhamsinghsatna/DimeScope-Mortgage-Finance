@@ -1,5 +1,8 @@
 allowBuilds:
   '@parcel/watcher': true
+  # Pulled in by React Native Firebase; their postinstall scripts aren't needed.
+  '@firebase/util': false
+  protobufjs: false
 minimumReleaseAgeExclude:
   - '@expo/cli@58.1.23 || 58.1.24'
   - '@expo/metro-config@58.0.25 || 58.0.26'

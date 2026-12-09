@@ -35,6 +35,7 @@ An offline-first personal-finance calculator app for people in the United States
 | Icons | `lucide-react-native` |
 | Export | `expo-print` (PDF), `expo-file-system` + `expo-sharing` (CSV/JSON) |
 | Ads | `react-native-google-mobile-ads` v17 + UMP |
+| Analytics, update notices | React Native Firebase v27: Analytics + Remote Config (Android) |
 | Tests | Jest (`jest-expo`), React Native Testing Library v14, real SQLite via `node:sqlite` |
 
 Why custom SVG charts? Third-party chart libraries either require Skia (large native dependency) or lag behind new React Native releases. The required charts are simple, and owning the geometry lets the PDF export draw identical charts offline.
@@ -139,6 +140,37 @@ Behavior:
 Consent: on launch (after the UI is interactive) the app calls UMP `gatherConsent()`, initializes the SDK **only if `canRequestAds` is true**, sets a PG content rating, and requests non-personalized ads when the user enables *Limit ad personalization* or declines personalization in the consent form. Configure your GDPR and US state-privacy messages in the AdMob console (**Privacy & messaging**).
 
 ---
+
+## Firebase (Analytics + Remote Config)
+
+Firebase project `dimescope`, Android app `in.tfptechnologies.dimescope`. Android only for now (iOS would need `GoogleService-Info.plist` and dynamic frameworks).
+
+**Setup.** Download `google-services.json` from the Firebase console (Project settings → Your apps) and point `GOOGLE_SERVICES_JSON` at it:
+
+| Where | How |
+|---|---|
+| Local (`.env`) | Put the file in the project root (git-ignored) and set `GOOGLE_SERVICES_JSON=./google-services.json` |
+| EAS builds | EAS **file** variable `GOOGLE_SERVICES_JSON` in the development, preview and production environments |
+
+Without it, the Firebase SDK isn't linked at all (`app.config.ts` and `react-native.config.js` agree), the app has no analytics, and launch falls back to Google Play's own update check.
+
+**Analytics** (`src/services/analytics/analytics.ts`):
+- Collection starts **off** and consent mode starts **denied** (`firebase.json`). The app turns collection on only while Settings → "Share usage analytics" is on (default on), and grants consent only after Google's consent message (UMP) allows it. Advertising-ID collection is off.
+- Events: screen views (record ids replaced by `:id`), `calculator_view`, `calculation_saved`, `export_completed` (format), `update_prompt_shown` and `update_prompt_action`. **Never add parameters that could carry entered values, names or notes.**
+- To watch events live from a development build: `adb shell setprop debug.firebase.analytics.app in.tfptechnologies.dimescope`, then Firebase console → Analytics → DebugView.
+
+**Store update via Remote Config** (`src/services/remoteConfig/remoteConfig.ts`, `src/services/updates/storeUpdate.ts`). Create these parameters in Firebase console → Remote Config, then publish:
+
+| Parameter | Type | Effect |
+|---|---|---|
+| `update_min_version_code` | Number | Builds with a lower versionCode get an **Update required** dialog that can't be dismissed |
+| `update_latest_version_code` | Number | Builds with a lower versionCode get an **Update available** dialog once per version ("Not now" hides it until a higher value) |
+| `update_title`, `update_message` | String | Optional custom dialog text (empty = built-in text) |
+
+- The value is Android `versionCode`, not the version name: 1.1.0 is **2**. After a new version is live on Play, raise `update_latest_version_code` to its versionCode; raise `update_min_version_code` only for a forced update.
+- "Update" starts Google Play's in-app update (full screen when required), or opens the Play Store page if Play can't offer one yet.
+- Release builds fetch at most once an hour, so a change reaches users on their next launch after that; development builds fetch every launch.
+- Missing or 0 values mean no prompt.
 
 ## Offline behavior
 Everything except ads works in airplane mode: all calculators, search, saved scenarios, planning data, PDF/CSV export, backup/restore, and reminders. If ads can't load (offline, no consent, no fill), placements collapse and nothing waits on them.

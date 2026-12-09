@@ -26,6 +26,7 @@ import { type SavedCalculation, createSaved, getSaved, updateSaved } from '@/dat
 import { formatValue } from '@/domain/formatting/format';
 import { todayISO } from '@/domain/math/dates';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { track } from '@/services/analytics/analytics';
 import { showInterstitialAfterSave } from '@/services/ads/fullScreenAds';
 import { scheduleSubscriptionReminders } from '@/services/notifications/reminders';
 import { useAppStore, useDraftStore } from '@/stores/appStore';
@@ -215,6 +216,7 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
         }
         bumpData();
         toast(`Saved “${name}”`);
+        track({ name: 'calculation_saved', params: { calculator_id: def.id } });
         showInterstitialAfterSave('save-calculation');
       } catch {
         toast('Could not save. Please try again.', 'error');

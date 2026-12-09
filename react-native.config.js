@@ -13,18 +13,27 @@ try {
   // No @expo/env: rely on variables already in the environment.
 }
 
+const fs = require('node:fs');
+
 const has = (name) => (process.env[name] ?? '').trim().length > 0;
 const adsEnabled = process.env.ADS_ENABLED !== 'false' && has('ADMOB_ANDROID_APP_ID');
 // iOS needs its own App ID; until ADMOB_IOS_APP_ID is set, iOS builds leave the SDK out.
 const iosAds = adsEnabled && has('ADMOB_IOS_APP_ID');
 
-module.exports = {
-  dependencies:
-    adsEnabled && iosAds
-      ? {}
-      : {
-          'react-native-google-mobile-ads': {
-            platforms: { ...(adsEnabled ? {} : { android: null }), ios: null },
-          },
-        },
-};
+// Firebase (Analytics + Remote Config) is linked only when GOOGLE_SERVICES_JSON names an
+// existing file, exactly like app.config.ts. Android only for now.
+const firebaseFile = (process.env.GOOGLE_SERVICES_JSON ?? '').trim();
+const firebaseEnabled = firebaseFile.length > 0 && fs.existsSync(path.resolve(__dirname, firebaseFile));
+const FIREBASE_MODULES = ['@react-native-firebase/app', '@react-native-firebase/analytics', '@react-native-firebase/remote-config'];
+
+const dependencies = {};
+if (!(adsEnabled && iosAds)) {
+  dependencies['react-native-google-mobile-ads'] = {
+    platforms: { ...(adsEnabled ? {} : { android: null }), ios: null },
+  };
+}
+for (const name of FIREBASE_MODULES) {
+  dependencies[name] = { platforms: { ...(firebaseEnabled ? {} : { android: null }), ios: null } };
+}
+
+module.exports = { dependencies };

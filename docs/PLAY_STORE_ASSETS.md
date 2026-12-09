@@ -103,7 +103,7 @@ Output: PNG or JPG, 1024x500, NO transparency.
 | 4 | Compare screen with two saved scenarios | Compare options side by side | Rates, terms and totals at a glance |
 | 5 | Debt avalanche / snowball result | Become debt-free faster | Avalanche & snowball payoff plans |
 | 6 | Retirement planner projection chart | Plan your retirement | See your savings grow over time |
-| 7 | Home screen (dark mode) | 63 calculators. One private app. | Works offline · No account · No tracking |
+| 7 | Home screen (dark mode) | 63 calculators. One private app. | Works offline · No account · Your numbers stay on your device |
 | 8 | Saved tab or Planning tools | Save scenarios and plans | Goals, budgets, loans and net worth |
 
 ### Prompt for framing each screenshot (attach the real screenshot to the AI tool)
@@ -173,12 +173,13 @@ Update these **before** sending 1.1.0 for review. Everything else stays as in D.
 
 | Section | Answer |
 |---|---|
-| Privacy policy | Upload the updated `docs/privacy-policy.html` (effective December 2, 2026) to the same public URL |
+| Privacy policy | Upload the updated `docs/privacy-policy.html` (effective December 9, 2026) to the same public URL |
 | Ads | **Yes, my app contains ads** |
 | Advertising ID | **Yes**. Purpose: **Advertising or marketing** (and **Analytics**, which the Google Mobile Ads SDK also uses it for) |
 | Data safety: collects or shares data? | **Yes** |
 | Data safety: data types (collected **and shared**, by the Google Mobile Ads SDK) | **Location → Approximate location** (from IP address); **App activity → App interactions**; **App info and performance → Crash logs, Diagnostics**; **Device or other IDs** (advertising ID, app set ID) |
-| Data safety: purposes | **Advertising or marketing**, **Analytics**, **Fraud prevention, security, and compliance** |
+| Data safety: data types (collected, **not shared**, by Firebase) | **App activity → App interactions** (Analytics); **Device or other IDs** (app-instance ID and Firebase installation ID; Analytics and App functionality); **App info and performance → Diagnostics** (Analytics). Analytics data is **optional**: users can turn off "Share usage analytics" |
+| Data safety: purposes | **Advertising or marketing**, **Analytics**, **App functionality** (update notices), **Fraud prevention, security, and compliance** |
 | Data safety: required or optional | Device IDs and app interactions are **required** for ads; approximate location and diagnostics are collected automatically. Mark the data as **not ephemeral**. Users control personalization through the consent message |
 | Data safety: encrypted in transit | **Yes** |
 | Data safety: users can request deletion | **No account exists**, so answer no for account deletion. Local data deletion is in Settings → Your data |

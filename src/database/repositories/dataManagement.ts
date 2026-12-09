@@ -28,6 +28,8 @@ const TABLES = {
     notification_preferences: text,
     // Added in schema v2; older backups default to 0.
     limit_ad_personalization: int.default(0),
+    // Added in schema v3; older backups default to 1 (on).
+    share_analytics: int.default(1),
     created_at: shortText,
     updated_at: shortText,
   }),

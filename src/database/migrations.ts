@@ -135,6 +135,11 @@ export const MIGRATIONS: Migration[] = [
     description: 'Persist the user’s ad-personalization preference',
     sql: `ALTER TABLE user_preferences ADD COLUMN limit_ad_personalization INTEGER NOT NULL DEFAULT 0;`,
   },
+  {
+    version: 3,
+    description: 'Persist the user’s “Share usage analytics” preference',
+    sql: `ALTER TABLE user_preferences ADD COLUMN share_analytics INTEGER NOT NULL DEFAULT 1;`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;
