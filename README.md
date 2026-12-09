@@ -151,6 +151,7 @@ Firebase project `dimescope`, Android app `in.tfptechnologies.dimescope`. Androi
 |---|---|
 | Local (`.env`) | Put the file in the project root (git-ignored) and set `GOOGLE_SERVICES_JSON=./google-services.json` |
 | EAS builds | EAS **file** variable `GOOGLE_SERVICES_JSON` in the development, preview and production environments |
+| Local EAS builds (`eas build --local`) | They don't download file variables and don't copy git-ignored files, so export an absolute path first: `GOOGLE_SERVICES_JSON="$PWD/google-services.json" npx eas-cli build --local …` |
 
 Without it, the Firebase SDK isn't linked at all (`app.config.ts` and `react-native.config.js` agree), the app has no analytics, and launch falls back to Google Play's own update check.
 
