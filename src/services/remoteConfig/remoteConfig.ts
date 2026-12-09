@@ -12,7 +12,7 @@ type RemoteConfigModule = typeof import('@react-native-firebase/remote-config');
  *                                       update once per version ("Not now" hides it).
  *   update_title / update_message  string  Custom dialog text; empty = built-in text.
  * Leaving a parameter out (or 0) means no prompt. versionCode is android.versionCode in
- * app.json / EAS (1.1.0 is 2).
+ * EAS's remote versionCode (2.0.0 is 3).
  */
 export const REMOTE_CONFIG_DEFAULTS = {
   update_min_version_code: 0,

@@ -73,8 +73,8 @@ Category: **Finance**. Tags: Calculator, Personal finance, Budgeting, Loans.
 ## Feature graphic concept (1024×500)
 Brand-green gradient with the DimeScope lens mark on the left (`assets/store/feature-graphic-base.png`). Add the right-aligned title "DimeScope" and the subtitle "Mortgage & Finance Calculators" in white. Keep the center 70% free of essential text.
 
-## Release notes: 1.1.0
-DimeScope stays free with the help of ads, which appear away from your inputs and results. Your calculations stay on your device and are never shared with advertisers. You can manage ad choices in Settings → Privacy choices. Includes performance and stability updates.
+## Release notes: 2.0.0
+DimeScope 2.0 stays free with the help of ads, which appear away from your inputs and results. Your calculations stay on your device and are never shared with advertisers. New: in-app update notices and quicker fixes, plus optional anonymous usage analytics that you can turn off in Settings. Manage ad choices in Settings → Privacy choices. Includes performance and stability updates.
 
 ## Release notes: 1.0.0
 Welcome to DimeScope! 63 private, offline calculators for mortgages, loans, debt payoff, savings, retirement, income, and budgeting, with saved scenarios, side-by-side comparisons, PDF/CSV export, and planning tools.

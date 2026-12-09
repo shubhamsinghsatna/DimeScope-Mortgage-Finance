@@ -10,7 +10,7 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * Expo reads app.json first and passes it in as `config`; this file only adds the parts
  * that depend on environment variables.
  *
- * Ads (Google AdMob) are ON from version 1.1.0. Set ADS_ENABLED=false to build without
+ * Ads (Google AdMob) are ON from version 2.0.0. Set ADS_ENABLED=false to build without
  * them: the AdMob SDK is then not linked at all (see react-native.config.js, which must
  * agree) and the AD_ID permission is removed.
  *

@@ -168,8 +168,8 @@ A YouTube URL (public or unlisted, ads off, ~30 s). Simple screen recording of: 
 | Website | `https://tfptechnologies.in` (or your DimeScope page) |
 | External marketing | your choice |
 
-### D2. App content changes for version 1.1.0 (with AdMob ads)
-Update these **before** sending 1.1.0 for review. Everything else stays as in D.
+### D2. App content changes for version 2.0.0 (ads, analytics, update notices)
+Update these **before** sending 2.0.0 for review. Everything else stays as in D.
 
 | Section | Answer |
 |---|---|

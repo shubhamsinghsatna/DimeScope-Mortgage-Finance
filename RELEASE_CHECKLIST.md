@@ -2,7 +2,7 @@
 
 ## 1. Identity & versioning
 - [ ] Confirm the Android package name (`in.tfptechnologies.dimescope`; override with `ANDROID_PACKAGE`). **It cannot change after the first upload.**
-- [ ] Set `version` in `app.json` (user-visible, e.g. 1.1.0) and increase `android.versionCode` there (or set `ANDROID_VERSION_CODE`) for every upload. EAS can auto-increment with `"autoIncrement": true` in `eas.json`.
+- [ ] Set `version` in `app.json` (user-visible, e.g. 2.0.0). EAS keeps the versionCode remotely (`appVersionSource: remote`) and the `production` profile auto-increments it on every build (check with `npx eas-cli build:version:get -p android`). For a local Gradle build, set `android.versionCode` in `app.json` (or `ANDROID_VERSION_CODE`) above every versionCode already uploaded.
 - [ ] Replace placeholder assets if desired: `assets/icon.png`, adaptive icon layers, `splash-icon.png`.
 
 ## 2. Signing
@@ -10,7 +10,7 @@
 - [ ] Generate an upload key. With EAS (`eas credentials`), or locally with `keytool -genkeypair -v -storetype PKCS12 -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000`.
 - [ ] Never commit keystores or passwords (`*.jks`, `*.keystore`, `.env` and `.env.*` are git-ignored; only `.env.example` is committed).
 
-## 3. Production AdMob setup (from 1.1.0; skip only for an `ADS_ENABLED=false` build)
+## 3. Production AdMob setup (from 2.0.0; skip only for an `ADS_ENABLED=false` build)
 - [ ] Create the app in AdMob (Android; link it to the Play listing if the app is already live) and copy the **App ID** into `ADMOB_ANDROID_APP_ID` in `.env` (create it with `cp .env.example .env`).
 - [ ] Create ad units: **Banner** (used as an adaptive anchored banner), **Native advanced**, **Rewarded** and **Interstitial**. Copy them into `ADMOB_ANDROID_BANNER_ID`, `ADMOB_ANDROID_NATIVE_ID`, `ADMOB_ANDROID_REWARDED_ID` and `ADMOB_ANDROID_INTERSTITIAL_ID` in `.env` (and in the EAS `production` environment for EAS builds).
 - [ ] **Privacy & messaging**: create and **publish** a European regulations (GDPR) message and a US state regulations message for this app. Without a published message, users in those regions can't consent and see no ads.
@@ -36,8 +36,8 @@ pnpm run build:android:release       # runs check:ads, then ./gradlew bundleRele
 - [ ] **Advertising ID**: "No" (the `AD_ID` permission is removed while `ADS_ENABLED` is off).
 - [ ] **Data safety**: "Does your app collect or share any of the required user data types?" → **No**. Data never leaves the device; exports happen only when the user chooses to share a file. No account, so no account-deletion URL is needed.
 
-### Version 1.1.0 and later (with AdMob)
-- [ ] Upload the updated [privacy policy](docs/privacy-policy.html) to the same public URL **before** 1.1.0 goes live (the 1.0.0 policy promised this). Then set Ads = Yes and Advertising ID = Yes (purposes: advertising, analytics). Exact answers are in [docs/PLAY_STORE_ASSETS.md](docs/PLAY_STORE_ASSETS.md) §D2.
+### Version 2.0.0 and later (ads, analytics, update notices)
+- [ ] Upload the updated [privacy policy](docs/privacy-policy.html) to the same public URL **before** 2.0.0 goes live (the 1.0.0 policy promised this). Then set Ads = Yes and Advertising ID = Yes (purposes: advertising, analytics). Exact answers are in [docs/PLAY_STORE_ASSETS.md](docs/PLAY_STORE_ASSETS.md) §D2.
 - [ ] **Data safety form**: suggested answers (verify against current SDK documentation):
   - Data collected by the app itself: **None.** Financial inputs stay on the device and are not transmitted.
   - Data collected by Google Analytics for Firebase (only while "Share usage analytics" is on): app interactions, device or other IDs (app-instance ID, Firebase installation ID; advertising-ID collection is off), app info and performance (diagnostics). Purpose: analytics. Collected, not shared. Optional for users (they can turn it off).

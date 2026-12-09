@@ -109,13 +109,13 @@ cd android && ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-r
 
 Play's "deprecated edge-to-edge APIs" notice (`setStatusBarColor`, `setNavigationBarColor`, display-cutout modes) refers to code inside React Native and Google's Material library, not DimeScope's. The app only sets light or dark status bar icons with `expo-status-bar`. The notice is a warning, it doesn't block publishing, and it goes away as those libraries update.
 
-See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before publishing.
+Step-by-step production release with EAS: [docs/PRODUCTION_RELEASE.md](docs/PRODUCTION_RELEASE.md). See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before publishing.
 
 ---
 
 ## AdMob configuration
 
-**Ads are on from version 1.1.0** (version 1.0.0 had none). `ADS_ENABLED=false` builds the app without them: [react-native.config.js](react-native.config.js) then keeps the AdMob SDK out of the native app, the `AD_ID` permission is removed, and the ad settings are hidden.
+**Ads are on from version 2.0.0** (version 1.0.0 had none). `ADS_ENABLED=false` builds the app without them: [react-native.config.js](react-native.config.js) then keeps the AdMob SDK out of the native app, the `AD_ID` permission is removed, and the ad settings are hidden.
 
 Production IDs live in a git-ignored **`.env`** file. Copy [.env.example](.env.example) to `.env` and fill it in:
 ```bash
@@ -172,7 +172,7 @@ Without it, the Firebase SDK isn't linked at all (`app.config.ts` and `react-nat
 | `update_latest_version_code` | Number | Builds with a lower versionCode get an **Update available** dialog once per version ("Not now" hides it until a higher value) |
 | `update_title`, `update_message` | String | Optional custom dialog text (empty = built-in text) |
 
-- The value is Android `versionCode`, not the version name: 1.1.0 is **2**. After a new version is live on Play, raise `update_latest_version_code` to its versionCode; raise `update_min_version_code` only for a forced update.
+- The value is Android `versionCode`, not the version name: 2.0.0 is **3** (EAS's remote counter; check with `npx eas-cli build:version:get -p android`). After a new version is live on Play, raise `update_latest_version_code` to its versionCode; raise `update_min_version_code` only for a forced update.
 - "Update" starts Google Play's in-app update (full screen when required), or opens the Play Store page if Play can't offer one yet.
 - Release builds fetch at most once an hour, so a change reaches users on their next launch after that; development builds fetch every launch.
 - Missing or 0 values mean no prompt.
