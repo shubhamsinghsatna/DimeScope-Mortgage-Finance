@@ -28,6 +28,7 @@ import { todayISO } from '@/domain/math/dates';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { track } from '@/services/analytics/analytics';
 import { showInterstitialAfterSave } from '@/services/ads/fullScreenAds';
+import { recordCompletedCalculation } from '@/services/review/storeReview';
 import { scheduleSubscriptionReminders } from '@/services/notifications/reminders';
 import { useAppStore, useDraftStore } from '@/stores/appStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -131,6 +132,10 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
   const [saving, setSaving] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const resultsY = useRef(0);
+  // Store review: this visit counts as a completed calculation once the user has changed an
+  // input and seen a valid result (or saved). It's recorded when they leave the calculator.
+  const editedRef = useRef(false);
+  const completedRef = useRef(false);
 
   const initial = useMemo<Values>(() => (def ? (draft && !savedId ? draft : def.defaults()) : {}), [def, savedId]); // eslint-disable-line react-hooks/exhaustive-deps
   const resolver = useMemo(() => (def ? calculatorResolver(def) : undefined), [def]);
@@ -180,10 +185,24 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
     // is simply left uncompiled, which is fine — it is already memoized where it matters.
     // eslint-disable-next-line react-hooks/incompatible-library
     const sub = form.watch((_v, info) => {
-      if (info.name) setIsExample(false);
+      if (info.name) {
+        setIsExample(false);
+        editedRef.current = true;
+      }
     });
     return () => sub.unsubscribe();
   }, [form]);
+
+  useEffect(() => {
+    if (editedRef.current && calc?.kind === 'ok') completedRef.current = true;
+  }, [calc]);
+
+  useEffect(
+    () => () => {
+      if (completedRef.current) void recordCompletedCalculation();
+    },
+    [],
+  );
 
   const errors = useMemo<FieldErrors>(() => {
     const out: FieldErrors = {};
@@ -217,6 +236,7 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
         bumpData();
         toast(`Saved “${name}”`);
         track({ name: 'calculation_saved', params: { calculator_id: def.id } });
+        completedRef.current = true;
         showInterstitialAfterSave('save-calculation');
       } catch {
         toast('Could not save. Please try again.', 'error');
