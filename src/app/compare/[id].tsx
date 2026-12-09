@@ -6,6 +6,7 @@ import { describeInputs, formatMetric } from '@/calculators/describe';
 import { getCalculator } from '@/calculators/registry';
 import type { CalcResult, Metric, Values } from '@/calculators/types';
 import { validateValues } from '@/calculators/validation';
+import { AdBanner } from '@/components/ads/AdBanner';
 import { FinancialChart } from '@/components/charts/FinancialChart';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -210,6 +211,7 @@ export default function CompareRoute() {
               }
             }}
           />
+          <AdBanner placement="compare" />
         </>
       ) : columns.length >= 2 ? (
         <Card tone="warning">

@@ -8,6 +8,7 @@ import { getCalculator } from '@/calculators/registry';
 import type { AnyCalculator } from '@/calculators/types';
 import { validateValues } from '@/calculators/validation';
 import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { CalculatorRow, openCalculator } from '@/components/calculators/CalculatorCards';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -22,7 +23,7 @@ import { type SavedCalculation, deleteSaved, duplicateSaved, listSaved, setPinne
 import { formatDate, formatValue, type ValueFormat } from '@/domain/formatting/format';
 import { mergeWithDefaults } from '@/features/calculator/useCalculation';
 import { buildCalculatorReport } from '@/services/exports/report';
-import { exportPdf } from '@/services/exports/share';
+import { ExportError, exportPdf } from '@/services/exports/share';
 import { useAppStore } from '@/stores/appStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -126,8 +127,8 @@ export default function SavedTab() {
         }),
         `${s.name}-report`,
       );
-    } catch {
-      toast('The report could not be created.', 'error');
+    } catch (e) {
+      toast(e instanceof ExportError ? e.message : 'The report could not be created.', 'error');
     }
   };
 
@@ -242,7 +243,16 @@ export default function SavedTab() {
             gap: spacing.md,
             paddingTop: 0,
           }}
-          renderItem={({ item }) => <SavedItem item={item} onMenu={() => setMenu(item)} />}
+          renderItem={({ item, index }) =>
+            index === 2 ? (
+              <View style={{ gap: spacing.md }}>
+                <SavedItem item={item} onMenu={() => setMenu(item)} />
+                <NativeAdCard />
+              </View>
+            ) : (
+              <SavedItem item={item} onMenu={() => setMenu(item)} />
+            )
+          }
           onEndReached={() => hasMore && void load(items.length)}
           onEndReachedThreshold={0.4}
           initialNumToRender={12}

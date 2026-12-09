@@ -3,7 +3,6 @@ import { Share, View } from 'react-native';
 
 import { type InputLine, formatMetric } from '@/calculators/describe';
 import type { CalcResult } from '@/calculators/types';
-import { useRewardedUnlock } from '@/components/ads/useRewardedUnlock';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { ListRow } from '@/components/ui/Controls';
@@ -11,7 +10,8 @@ import { Dialog } from '@/components/ui/Dialog';
 import { toast } from '@/components/ui/Toast';
 import { keyValueCsv, tableToCsv } from '@/services/exports/csv';
 import { APP_DISCLAIMER, buildCalculatorReport } from '@/services/exports/report';
-import { ExportError, exportCsv, exportPdf } from '@/services/exports/share';
+import { useAdsState } from '@/services/ads/adService';
+import { ExportError, exportCsv, exportPdf, watchAdBeforeExport } from '@/services/exports/share';
 
 export interface ExportPayload {
   title: string;
@@ -38,6 +38,7 @@ export function shareSummaryText(p: ExportPayload): string {
 
 export function ExportMenu({ visible, onClose, payload }: { visible: boolean; onClose: () => void; payload: ExportPayload | null }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const adsOn = useAdsState((s) => s.status === 'ready' && s.canRequestAds);
 
   const run = useCallback(
     async (key: string, task: () => Promise<void>) => {
@@ -54,16 +55,15 @@ export function ExportMenu({ visible, onClose, payload }: { visible: boolean; on
     [onClose],
   );
 
-  const enhanced = useCallback(() => {
-    if (!payload) return;
-    void run('enhanced', () => exportPdf(buildCalculatorReport({ ...payload, enhanced: true }), `${payload.title}-report`));
-  }, [payload, run]);
-  const rewarded = useRewardedUnlock(enhanced);
-
   if (!payload) return null;
   const tables = payload.result.tables;
   return (
     <Dialog visible={visible} onClose={onClose} title="Export & share" actions={<Button label="Close" variant="ghost" compact onPress={onClose} />}>
+      {adsOn ? (
+        <AppText variant="caption" color="muted">
+          Each export starts with a short ad.
+        </AppText>
+      ) : null}
       <View style={{ marginHorizontal: -16 }}>
         <ListRow
           icon="fileText"
@@ -75,8 +75,8 @@ export function ExportMenu({ visible, onClose, payload }: { visible: boolean; on
         <ListRow
           icon="sparkles"
           title="Enhanced PDF report"
-          subtitle={rewarded.adRequired ? 'Cover page and every chart — optional: watch a short ad to unlock for 24 hours' : 'Cover page and every chart'}
-          onPress={rewarded.request}
+          subtitle="Cover page and every chart"
+          onPress={() => run('enhanced', () => exportPdf(buildCalculatorReport({ ...payload, enhanced: true }), `${payload.title}-report`))}
           right={busy === 'enhanced' ? <AppText color="muted">…</AppText> : undefined}
         />
         {tables.map((t) => (
@@ -104,6 +104,7 @@ export function ExportMenu({ visible, onClose, payload }: { visible: boolean; on
           title="Share summary as text"
           onPress={() =>
             run('text', async () => {
+              await watchAdBeforeExport('share-text');
               await Share.share({ message: shareSummaryText(payload) });
             })
           }

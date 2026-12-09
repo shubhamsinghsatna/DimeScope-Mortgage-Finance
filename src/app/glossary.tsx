@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
+import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
@@ -18,13 +20,17 @@ export default function GlossaryScreen() {
         <Icon name="search" size={18} color={colors.textMuted} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search terms" placeholderTextColor={colors.textMuted} accessibilityLabel="Search glossary" style={[typography.body, styles.flex, { color: colors.text, marginLeft: spacing.sm }]} />
       </View>
-      {terms.map((t) => (
-        <Card key={t.id} style={{ gap: spacing.xs }}>
-          <AppText variant="subheading" accessibilityRole="header">
-            {t.term}
-          </AppText>
-          <AppText color="secondary">{t.definition}</AppText>
-        </Card>
+      {terms.map((t, i) => (
+        <Fragment key={t.id}>
+          <Card style={{ gap: spacing.xs }}>
+            <AppText variant="subheading" accessibilityRole="header">
+              {t.term}
+            </AppText>
+            <AppText color="secondary">{t.definition}</AppText>
+          </Card>
+          {i === 4 ? <AdBanner placement="glossary" /> : null}
+          {i === 14 ? <NativeAdCard /> : null}
+        </Fragment>
       ))}
     </Screen>
   );

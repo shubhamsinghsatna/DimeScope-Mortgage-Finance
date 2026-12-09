@@ -12,7 +12,7 @@
 
 ## 3. Production AdMob setup (from 1.1.0; skip only for an `ADS_ENABLED=false` build)
 - [ ] Create the app in AdMob (Android; link it to the Play listing if the app is already live) and copy the **App ID** into `ADMOB_ANDROID_APP_ID` in `.env` (create it with `cp .env.example .env`).
-- [ ] Create ad units: **Banner** (used as an adaptive anchored banner), **Native advanced** and **Rewarded**. Copy them into `ADMOB_ANDROID_BANNER_ID`, `ADMOB_ANDROID_NATIVE_ID` and `ADMOB_ANDROID_REWARDED_ID` in `.env`.
+- [ ] Create ad units: **Banner** (used as an adaptive anchored banner), **Native advanced**, **Rewarded** and **Interstitial**. Copy them into `ADMOB_ANDROID_BANNER_ID`, `ADMOB_ANDROID_NATIVE_ID`, `ADMOB_ANDROID_REWARDED_ID` and `ADMOB_ANDROID_INTERSTITIAL_ID` in `.env` (and in the EAS `production` environment for EAS builds).
 - [ ] **Privacy & messaging**: create and **publish** a European regulations (GDPR) message and a US state regulations message for this app. Without a published message, users in those regions can't consent and see no ads.
 - [ ] Blocking controls: set the maximum ad content rating to **PG** (the code also requests PG). Consider blocking sensitive categories that don't suit a finance app, such as gambling and get-rich-quick.
 - [ ] Publish **app-ads.txt** at the root of the developer website listed in Play Console (template: [docs/app-ads.txt](docs/app-ads.txt), with your `pub-` ID filled in), then verify it in AdMob.

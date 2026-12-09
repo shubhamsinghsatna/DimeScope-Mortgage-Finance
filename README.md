@@ -17,7 +17,7 @@ An offline-first personal-finance calculator app for people in the United States
 | Income & taxes (8) | Salary ↔ hourly, overtime, take-home pay (manual or bracket estimate), federal income tax (TY2025/2026 IRS tables), state tax (verified no-wage-tax states + labeled manual mode), self-employment tax, raise, income growth |
 | Budget & planning (6 + tools) | Budget planner, 50/30/20, net worth (+ dated snapshots), savings goal, subscriptions (+ renewal reminders), emergency budget; goal dashboard, budget tracker, net-worth tracker, loan tracker |
 | Platform features | Offline search with synonyms & typo tolerance, favorites, recently used (IDs only), saved scenarios (rename, duplicate, pin, delete), side-by-side comparison, PDF & CSV export, JSON backup/restore, local reminders, light/dark themes, glossary |
-| Monetization | Google AdMob via `react-native-google-mobile-ads`: adaptive banners, a labeled native ad, an optional rewarded unlock (enhanced PDF), Google UMP consent. Ads never block calculations. |
+| Monetization | Google AdMob via `react-native-google-mobile-ads`: adaptive banners and labeled native ads across browsing and results screens, a rewarded ad before every PDF/CSV export or shared summary, an interstitial after saving a calculation (at most once every 2 minutes), Google UMP consent. Ads never block calculations, and exports go ahead when no ad is available. |
 
 ---
 
@@ -116,18 +116,20 @@ Production IDs live in a git-ignored **`.env`** file. Copy [.env.example](.env.e
 ```bash
 cp .env.example .env
 ```
-Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. Static settings live in [app.json](app.json); [app.config.ts](app.config.ts) extends it and reads the variables below, and values set in your shell override `.env`. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
+Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. Static settings live in [app.json](app.json); [app.config.ts](app.config.ts) extends it and reads the variables below, and values set in your shell override `.env`. EAS builds do not upload `.env`, so the same variables are stored as EAS environment variables in `development`, `preview` and `production` (`eas env:list --environment production`); every EAS profile builds with the real ad units. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
 
 | Variable | Purpose |
 |---|---|
 | `ADMOB_ANDROID_APP_ID` | AdMob **App ID** (`ca-app-pub-…~…`). Baked into the Android manifest at prebuild. |
 | `ADMOB_ANDROID_BANNER_ID` | Adaptive banner unit (`ca-app-pub-…/…`) |
 | `ADMOB_ANDROID_NATIVE_ID` | Native ad unit |
-| `ADMOB_ANDROID_REWARDED_ID` | Rewarded unit (optional enhanced PDF) |
-| `ADMOB_ANDROID_INTERSTITIAL_ID` | Reserved; interstitials are intentionally not shown |
+| `ADMOB_ANDROID_REWARDED_ID` | Rewarded unit, played before every export |
+| `ADMOB_ANDROID_INTERSTITIAL_ID` | Interstitial unit, shown after saving a calculation |
 | `ADMOB_IOS_*` | iOS equivalents |
 | `ADS_ENABLED=false` | Build without ads |
 | `ADS_FORCE_TEST_IDS=true` | Use Google test units in a release build (internal QA) |
+| `ADS_DEV_USE_PRODUCTION_IDS` | `true` (default in `.env.example`): development builds use the real units too. `false` switches them to Google's test units |
+| `ADMOB_TEST_DEVICE_IDS` | Comma-separated AdMob test device IDs (from logcat). Real ads on these phones are labelled "Test Ad" and are safe to tap |
 
 Behavior:
 - **Development (`__DEV__`) always uses Google's published test units** ([src/services/ads/adConfig.ts](src/services/ads/adConfig.ts)).

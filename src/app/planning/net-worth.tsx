@@ -1,6 +1,7 @@
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { AdBanner } from '@/components/ads/AdBanner';
 import { FinancialChart } from '@/components/charts/FinancialChart';
 import { AppText } from '@/components/ui/AppText';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -81,6 +82,7 @@ export default function NetWorthTracker() {
           ))}
         </Card>
       )}
+      {snaps.length > 0 ? <AdBanner placement="net-worth" /> : null}
       <ConfirmDialog
         visible={!!deleting}
         title="Delete snapshot?"

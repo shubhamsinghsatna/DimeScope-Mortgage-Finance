@@ -2,6 +2,7 @@ import { Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AdBanner } from '@/components/ads/AdBanner';
 import { AppText } from '@/components/ui/AppText';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -151,6 +152,7 @@ export default function LoanTracker() {
           );
         })
       )}
+      {loans.length > 0 ? <AdBanner placement="loans" /> : null}
 
       <Dialog
         visible={!!loanDraft}

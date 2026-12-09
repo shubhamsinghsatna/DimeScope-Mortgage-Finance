@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { adsEnabled, isExpoGo } from './adConfig';
+import { adsEnabled, isExpoGo, testDeviceIds } from './adConfig';
 import { requireAdsModule, type AdsModule } from './adsModule';
 
 /**
@@ -105,6 +105,7 @@ export function initializeAds(): Promise<void> {
         maxAdContentRating: mod.MaxAdContentRating.PG,
         tagForChildDirectedTreatment: false,
         tagForUnderAgeOfConsent: false,
+        ...(testDeviceIds.length > 0 ? { testDeviceIdentifiers: testDeviceIds } : {}),
       });
       await mod.default().initialize();
       useAdsState.setState({ status: 'ready', lastError: null });

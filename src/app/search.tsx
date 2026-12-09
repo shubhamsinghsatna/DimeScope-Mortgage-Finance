@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { CalculatorRow } from '@/components/calculators/CalculatorCards';
 import { AppText } from '@/components/ui/AppText';
 import { IconButton } from '@/components/ui/Button';
@@ -44,7 +46,16 @@ export default function SearchScreen() {
         keyExtractor={(c) => c.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl }}
-        renderItem={({ item }) => <CalculatorRow calc={item} />}
+        renderItem={({ item, index }) =>
+          index === 3 ? (
+            <View style={{ gap: spacing.md }}>
+              <CalculatorRow calc={item} />
+              <NativeAdCard />
+            </View>
+          ) : (
+            <CalculatorRow calc={item} />
+          )
+        }
         ListHeaderComponent={
           q ? (
             <AppText variant="caption" color="muted" accessibilityLiveRegion="polite">
@@ -52,6 +63,7 @@ export default function SearchScreen() {
             </AppText>
           ) : undefined
         }
+        ListFooterComponent={q && results.length > 0 ? <AdBanner placement="search" /> : undefined}
         ListEmptyComponent={q ? <EmptyState icon="search" title="No calculators found" message={`Nothing matched "${q}". Try a broader word like mortgage, loan, or savings.`} /> : undefined}
       />
     </SafeAreaView>

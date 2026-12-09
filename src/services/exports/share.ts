@@ -2,6 +2,8 @@ import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
+import { showRewardedAd } from '@/services/ads/fullScreenAds';
+
 /**
  * Local export & sharing. Files are written to the app's cache directory and handed
  * to the system share sheet — DimeScope never uploads them.
@@ -23,6 +25,16 @@ export class ExportError extends Error {
   }
 }
 
+/**
+ * Every PDF and CSV export plays a rewarded ad first. Closing the ad early cancels the
+ * export; when no ad can be shown, the export goes ahead. Backups are never gated.
+ */
+export async function watchAdBeforeExport(placement: string): Promise<void> {
+  if ((await showRewardedAd(placement)) === 'dismissed') {
+    throw new ExportError('Watch the whole ad to finish the export.');
+  }
+}
+
 async function share(uri: string, mimeType: string, dialogTitle: string, uti?: string) {
   if (!(await Sharing.isAvailableAsync())) {
     throw new ExportError('Sharing is not available on this device.');
@@ -31,6 +43,7 @@ async function share(uri: string, mimeType: string, dialogTitle: string, uti?: s
 }
 
 export async function exportPdf(html: string, baseName: string): Promise<void> {
+  await watchAdBeforeExport('export-pdf');
   try {
     const { uri } = await Print.printToFileAsync({ html, base64: false });
     // Give the generated file a meaningful name before sharing.
@@ -58,7 +71,10 @@ export async function exportTextFile(contents: string, baseName: string, extensi
   }
 }
 
-export const exportCsv = (csv: string, baseName: string) => exportTextFile(csv, baseName, 'csv', 'text/csv');
+export async function exportCsv(csv: string, baseName: string): Promise<void> {
+  await watchAdBeforeExport('export-csv');
+  await exportTextFile(csv, baseName, 'csv', 'text/csv');
+}
 
 /** Let the user pick a backup file; returns its text or null if cancelled. */
 export async function pickTextFile(): Promise<string | null> {

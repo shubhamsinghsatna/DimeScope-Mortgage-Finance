@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/components/ads/AdBanner';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/States';
@@ -48,6 +49,7 @@ export default function TableScreen() {
             }
           }}
         />
+        <AdBanner placement="table" />
       </View>
       <ScrollView horizontal style={styles.flex}>
         <View style={{ width: total, flex: 1 }}>

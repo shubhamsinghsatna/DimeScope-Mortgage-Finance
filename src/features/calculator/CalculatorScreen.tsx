@@ -9,6 +9,7 @@ import { describeInputs, snapshotOf } from '@/calculators/describe';
 import { getCalculator } from '@/calculators/registry';
 import type { AnyCalculator, CalcResult, FieldSection, Values } from '@/calculators/types';
 import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { FinancialChart } from '@/components/charts/FinancialChart';
 import { AssumptionsCard, BreakdownCard, MessageList, MetricGrid, ResultHero, TablePreview } from '@/components/calculators/ResultBlocks';
 import { type FieldErrors, FieldRenderer } from '@/components/forms/FieldRenderer';
@@ -25,6 +26,7 @@ import { type SavedCalculation, createSaved, getSaved, updateSaved } from '@/dat
 import { formatValue } from '@/domain/formatting/format';
 import { todayISO } from '@/domain/math/dates';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { showInterstitialAfterSave } from '@/services/ads/fullScreenAds';
 import { scheduleSubscriptionReminders } from '@/services/notifications/reminders';
 import { useAppStore, useDraftStore } from '@/stores/appStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -213,6 +215,7 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
         }
         bumpData();
         toast(`Saved “${name}”`);
+        showInterstitialAfterSave('save-calculation');
       } catch {
         toast('Could not save. Please try again.', 'error');
       } finally {
@@ -338,6 +341,7 @@ export function CalculatorScreen({ id, savedId }: { id: string; savedId?: string
               ) : null}
               <AdBanner placement="calculator-results" />
               <AssumptionsCard assumptions={def.assumptions} formula={def.formula} disclaimer={def.disclaimer} glossary={def.glossary} />
+              <NativeAdCard />
               <AppText variant="caption" color="muted">
                 {DISCLAIMER}
               </AppText>
