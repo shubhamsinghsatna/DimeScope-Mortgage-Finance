@@ -1,4 +1,4 @@
-import { type ErrorBoundaryProps, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack, usePathname } from 'expo-router';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,9 +10,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastHost } from '@/components/ui/Toast';
 import { ErrorState } from '@/components/ui/States';
+import { StoreUpdateDialog } from '@/components/updates/StoreUpdateDialog';
 import { initializeAds, setLimitPersonalization } from '@/services/ads/adService';
 import { preloadFullScreenAds } from '@/services/ads/fullScreenAds';
-import { promptForUpdateOnLaunch } from '@/services/updates/inAppUpdates';
+import { setAnalyticsEnabled, trackScreen } from '@/services/analytics/analytics';
+import { checkStoreUpdateOnLaunch } from '@/services/updates/storeUpdate';
 import { useAppStore } from '@/stores/appStore';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
@@ -39,6 +41,10 @@ function ErrorScreen({ retry }: { retry: () => Promise<void> }) {
 function Navigator() {
   const theme = useTheme();
   const { colors } = theme;
+  const pathname = usePathname();
+  useEffect(() => {
+    trackScreen(pathname);
+  }, [pathname]);
   const navTheme = useMemo(() => {
     const base = theme.mode === 'dark' ? DarkTheme : DefaultTheme;
     return { ...base, colors: { ...base.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border, notification: colors.error } };
@@ -67,6 +73,7 @@ function Navigator() {
         <Stack.Screen name="glossary" options={{ title: 'Financial glossary' }} />
       </Stack>
       <ToastHost />
+      <StoreUpdateDialog />
     </NavThemeProvider>
   );
 }
@@ -82,11 +89,13 @@ export default function RootLayout() {
   useEffect(() => {
     if (!hydrated) return;
     void SplashScreen.hideAsync().catch(() => undefined);
-    // Start consent + ads and the Play update check only after the UI is interactive; nothing waits on these.
+    // Start analytics, consent + ads and the update check only after the UI is interactive; nothing waits on these.
     const start = () => {
-      setLimitPersonalization(useAppStore.getState().preferences.limitAdPersonalization);
+      const prefs = useAppStore.getState().preferences;
+      void setAnalyticsEnabled(prefs.shareAnalytics);
+      setLimitPersonalization(prefs.limitAdPersonalization);
       void initializeAds().then(preloadFullScreenAds);
-      void promptForUpdateOnLaunch();
+      void checkStoreUpdateOnLaunch();
     };
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(start, { timeout: 3000 });

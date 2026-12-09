@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { adsEnabled } from '@/services/ads/adConfig';
+import { analyticsAvailable } from '@/services/analytics/analytics';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const SECTIONS: { title: string; body: string }[] = [
@@ -28,9 +29,21 @@ const SECTIONS: { title: string; body: string }[] = [
         body: 'DimeScope is free and supported by ads from Google AdMob. The Google Mobile Ads SDK may collect device identifiers (such as the advertising ID), IP address, and ad-interaction data to serve and measure ads, as described in Google’s policies. Where required, you will be asked for consent through Google’s User Messaging Platform, and you can change your choices in Settings → Privacy choices. You can also turn on "Limit ad personalization" to request non-personalized ads, or reset/delete your advertising ID in your device settings. Your financial calculations are never shared with advertisers.',
       }
     : {
-        title: 'No ads, analytics, or tracking',
-        body: 'This version of DimeScope contains no advertising, analytics, or tracking software and does not use your device’s advertising ID. The app works fully offline and does not send any data to TFP Technologies or anyone else.',
+        title: 'No ads',
+        body: 'This version of DimeScope contains no advertising software and does not use your device’s advertising ID.',
       },
+  ...(analyticsAvailable
+    ? [
+        {
+          title: 'Usage analytics',
+          body: 'If "Share usage analytics" is on (Settings), DimeScope sends anonymous usage statistics to Google Analytics for Firebase: screens viewed, calculators opened, that a calculation was saved or exported, app version, device model, and a random app-instance ID. It never sends the numbers you enter, the names of saved calculations, or your planning data, and it does not use your advertising ID. Where consent is required, analytics only stores data on your device if you allowed it in the consent message. Turn the setting off to stop it at any time.',
+        },
+        {
+          title: 'Update notices',
+          body: 'When the app starts, it checks Firebase Remote Config (at most about once an hour) to see whether a newer version should be offered. The check includes a Firebase installation ID, the app version, and basic device information, never your financial data.',
+        },
+      ]
+    : []),
   {
     title: 'Exports and backups',
     body: 'PDF, CSV, and backup files are created on your device. They leave your device only if you choose to share or save them somewhere, such as email or cloud storage you control.',

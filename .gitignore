@@ -58,3 +58,7 @@ yarn-error.*
 
 # Local EAS build artifacts
 build-output/
+
+# Firebase config (passed in through GOOGLE_SERVICES_JSON; an EAS file variable for EAS builds)
+google-services.json
+GoogleService-Info.plist

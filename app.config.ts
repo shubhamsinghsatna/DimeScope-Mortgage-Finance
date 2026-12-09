@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 /**
@@ -24,8 +27,14 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * Optional overrides of app.json values: IOS_BUNDLE_ID, ANDROID_PACKAGE,
  * ANDROID_VERSION_CODE, SUPPORT_EMAIL. PRIVACY_POLICY_URL has no default.
  *
- * While an ID is missing, development builds use Google's TEST IDs (no revenue), and
- * `pnpm run check:ads` (run by `build:android:release`) refuses to build a release.
+ * There are no fallback IDs. A missing ad unit disables that placement; a missing App ID
+ * builds the app without the ad SDK, and `pnpm run check:ads` (run by
+ * `build:android:release`) refuses to build a release.
+ *
+ * Firebase (Analytics + Remote Config) is on when GOOGLE_SERVICES_JSON points to the
+ * Firebase `google-services.json` (git-ignored; an EAS "file" variable for EAS builds).
+ * Without it the Firebase SDK is not linked (react-native.config.js must agree) and the
+ * app runs without analytics and falls back to Google Play's own update check.
  */
 
 const clean = (value: string | undefined): string | undefined =>
@@ -52,6 +61,7 @@ const ENV = {
   ADMOB_TEST_DEVICE_IDS: clean(process.env.ADMOB_TEST_DEVICE_IDS),
   SUPPORT_EMAIL: clean(process.env.SUPPORT_EMAIL),
   PRIVACY_POLICY_URL: clean(process.env.PRIVACY_POLICY_URL),
+  GOOGLE_SERVICES_JSON: clean(process.env.GOOGLE_SERVICES_JSON),
 };
 const env = (key: keyof typeof ENV): string | undefined => ENV[key];
 
@@ -71,8 +81,23 @@ const TEST_DEVICE_IDS = (env("ADMOB_TEST_DEVICE_IDS") ?? "")
   .map((id) => id.trim())
   .filter((id) => id.length > 0);
 
-export default ({ config }: ConfigContext): ExpoConfig => {
+// Firebase is on only when the google-services.json file named by GOOGLE_SERVICES_JSON
+// exists: the Firebase config plugin fails without it. Must match react-native.config.js.
+function googleServicesFile(projectRoot: string): string | undefined {
+  const file = env("GOOGLE_SERVICES_JSON");
+  if (!file) return undefined;
+  const resolved = path.resolve(projectRoot, file);
+  // Keep the path as given: it ends up in the embedded app config, and a relative path
+  // doesn't reveal the build machine's folders.
+  if (fs.existsSync(resolved)) return file;
+  console.warn(`[DimeScope] GOOGLE_SERVICES_JSON points to ${file}, which does not exist, so this build has no Firebase.`);
+  return undefined;
+}
+
+export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   const versionCode = env("ANDROID_VERSION_CODE");
+  const firebaseFile = googleServicesFile(projectRoot);
+  const firebaseEnabled = firebaseFile !== undefined;
 
   return {
     ...config,
@@ -85,6 +110,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       package: env("ANDROID_PACKAGE") ?? config.android?.package,
+      ...(firebaseFile ? { googleServicesFile: firebaseFile } : {}),
       // Must be higher than every versionCode already uploaded to Play (1.0.0 was 1).
       versionCode: versionCode ? Number(versionCode) : config.android?.versionCode,
       blockedPermissions: [
@@ -108,10 +134,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             ] as [string, Record<string, unknown>],
           ]
         : []),
+      // Analytics + Remote Config. Remote Config has no config plugin. Android only for now:
+      // iOS needs GoogleService-Info.plist and dynamic frameworks (expo-build-properties).
+      ...(firebaseEnabled ? ["@react-native-firebase/app", "@react-native-firebase/analytics"] : []),
     ],
     extra: {
       ...config.extra,
       adsEnabled: ADS_ENABLED,
+      firebaseEnabled,
       admob: {
         testDeviceIds: TEST_DEVICE_IDS,
         android: {

@@ -3,6 +3,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
 import { showRewardedAd } from '@/services/ads/fullScreenAds';
+import { track } from '@/services/analytics/analytics';
 
 /**
  * Local export & sharing. Files are written to the app's cache directory and handed
@@ -51,6 +52,7 @@ export async function exportPdf(html: string, baseName: string): Promise<void> {
     const target = new File(Paths.cache, `${safeFileName(baseName)}-${stamp()}.pdf`);
     await source.move(target, { overwrite: true });
     await share(target.uri, 'application/pdf', 'Share PDF report', 'com.adobe.pdf');
+    track({ name: 'export_completed', params: { format: 'pdf' } });
   } catch (e) {
     if (e instanceof ExportError) throw e;
     throw new ExportError('The PDF could not be created. Please try again.');
@@ -74,6 +76,7 @@ export async function exportTextFile(contents: string, baseName: string, extensi
 export async function exportCsv(csv: string, baseName: string): Promise<void> {
   await watchAdBeforeExport('export-csv');
   await exportTextFile(csv, baseName, 'csv', 'text/csv');
+  track({ name: 'export_completed', params: { format: 'csv' } });
 }
 
 /** Let the user pick a backup file; returns its text or null if cancelled. */

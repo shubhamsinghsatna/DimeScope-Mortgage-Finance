@@ -40,6 +40,8 @@ pnpm run build:android:release       # runs check:ads, then ./gradlew bundleRele
 - [ ] Upload the updated [privacy policy](docs/privacy-policy.html) to the same public URL **before** 1.1.0 goes live (the 1.0.0 policy promised this). Then set Ads = Yes and Advertising ID = Yes (purposes: advertising, analytics). Exact answers are in [docs/PLAY_STORE_ASSETS.md](docs/PLAY_STORE_ASSETS.md) §D2.
 - [ ] **Data safety form**: suggested answers (verify against current SDK documentation):
   - Data collected by the app itself: **None.** Financial inputs stay on the device and are not transmitted.
+  - Data collected by Google Analytics for Firebase (only while "Share usage analytics" is on): app interactions, device or other IDs (app-instance ID, Firebase installation ID; advertising-ID collection is off), app info and performance (diagnostics). Purpose: analytics. Collected, not shared. Optional for users (they can turn it off).
+  - Data collected by Firebase Remote Config: device or other IDs (Firebase installation ID). Purpose: app functionality (update notices). Collected, not shared.
   - Data collected by the Google Mobile Ads SDK: device or other IDs (advertising ID), approximate location derived from IP, app interactions, diagnostics, and crash logs. Purposes: advertising or marketing, analytics, fraud prevention. Shared with Google.
   - Data encrypted in transit: yes (SDK uses HTTPS). Users can request deletion: in-app local deletion controls; ad data is subject to Google's controls.
 

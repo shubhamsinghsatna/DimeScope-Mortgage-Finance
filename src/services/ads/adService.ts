@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { adsEnabled, isExpoGo, testDeviceIds } from './adConfig';
 import { requireAdsModule, type AdsModule } from './adsModule';
+import { applyAnalyticsConsent } from '@/services/analytics/analytics';
 
 /**
  * AdService — the only place that talks to the advertising SDK.
@@ -43,6 +44,8 @@ interface AdsState {
   limitPersonalization: boolean;
   /** Derived from UMP choices: user did not consent to personalized ads. */
   consentDeniedPersonalization: boolean;
+  /** Derived from UMP: storing data on the device is allowed (no consent needed, or given). */
+  storageAllowed: boolean;
   lastError: string | null;
   /** In-memory, non-identifying counters (never sent anywhere). */
   placementEvents: Record<string, number>;
@@ -54,6 +57,7 @@ export const useAdsState = create<AdsState>(() => ({
   privacyOptionsRequired: false,
   limitPersonalization: false,
   consentDeniedPersonalization: false,
+  storageAllowed: false,
   lastError: null,
   placementEvents: {},
 }));
@@ -63,21 +67,38 @@ let initPromise: Promise<void> | null = null;
 async function refreshConsentFlags(mod: AdsModule) {
   const info = await mod.AdsConsent.getConsentInfo();
   let deniedPersonalization = false;
+  // No consent message applies to this user (outside the EEA/UK etc.).
+  let storageAllowed = info.status === mod.AdsConsentStatus.NOT_REQUIRED;
   // A TCF consent string only exists after the user answered a consent form (e.g. in the EEA/UK).
   if (info.status === mod.AdsConsentStatus.OBTAINED) {
     try {
       const choices = await mod.AdsConsent.getUserChoices();
       deniedPersonalization = choices.selectPersonalisedAds === false;
+      storageAllowed = choices.storeAndAccessInformationOnDevice === true;
     } catch {
-      // Consent string unreadable — keep the default (personalization not denied).
+      // Consent string unreadable — keep personalization allowed for ads, but no analytics storage.
     }
   }
   useAdsState.setState({
     canRequestAds: info.canRequestAds,
     privacyOptionsRequired: info.privacyOptionsRequirementStatus === mod.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
     consentDeniedPersonalization: deniedPersonalization,
+    storageAllowed,
   });
+  syncAnalyticsConsent();
   return info.canRequestAds;
+}
+
+/** Mirrors the consent result into Google Analytics consent mode (denied until known). */
+function syncAnalyticsConsent() {
+  const s = useAdsState.getState();
+  const ads = s.storageAllowed && s.canRequestAds;
+  void applyAnalyticsConsent({
+    analyticsStorage: s.storageAllowed,
+    adStorage: ads,
+    adUserData: ads,
+    adPersonalization: ads && !s.consentDeniedPersonalization && !s.limitPersonalization,
+  });
 }
 
 /** Initialize consent and the SDK once. Safe to call repeatedly. */
@@ -136,6 +157,7 @@ export async function showPrivacyOptions(): Promise<boolean> {
 
 export function setLimitPersonalization(limit: boolean) {
   useAdsState.setState({ limitPersonalization: limit });
+  syncAnalyticsConsent();
 }
 
 /** Request options applied to every ad request. */

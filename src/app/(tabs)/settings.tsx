@@ -11,6 +11,7 @@ import { Screen } from '@/components/ui/Screen';
 import { toast } from '@/components/ui/Toast';
 import { type ClearScope, BackupError, clearLocalData, exportBackup, parseBackup, restoreBackup } from '@/database/repositories/dataManagement';
 import { showPrivacyOptions, setLimitPersonalization, useAdsState } from '@/services/ads/adService';
+import { analyticsAvailable, setAnalyticsEnabled } from '@/services/analytics/analytics';
 import { adsEnabled } from '@/services/ads/adConfig';
 import { ExportError, exportTextFile, pickTextFile } from '@/services/exports/share';
 import { cancelAllReminders } from '@/services/notifications/reminders';
@@ -180,6 +181,22 @@ export default function SettingsTab() {
               }}
             />
             <Divider inset={64} />
+          </>
+        ) : null}
+        {analyticsAvailable ? (
+          <>
+            <View style={{ paddingHorizontal: spacing.lg }}>
+              <ToggleRow
+                label="Share usage analytics"
+                description="Anonymous info about which screens and features you use. Never the numbers you enter."
+                value={prefs.shareAnalytics}
+                onChange={(on) => {
+                  void setAnalyticsEnabled(on);
+                  void update({ shareAnalytics: on });
+                }}
+              />
+            </View>
+            <Divider />
           </>
         ) : null}
         <ListRow icon="lock" title="Privacy policy" onPress={() => router.push('/settings/privacy')} />

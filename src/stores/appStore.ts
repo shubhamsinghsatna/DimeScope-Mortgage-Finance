@@ -13,6 +13,7 @@ import {
   removeFavorite,
   savePreferences,
 } from '@/database/repositories/usage';
+import { track } from '@/services/analytics/analytics';
 
 /**
  * Lightweight shared app state. Persistent data lives in SQLite; this store
@@ -78,6 +79,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   trackUsage: async (id) => {
+    track({ name: 'calculator_view', params: { calculator_id: id } });
     set({ recents: [id, ...get().recents.filter((r) => r !== id)].slice(0, 8) });
     try {
       await recordUsage(id);
