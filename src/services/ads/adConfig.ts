@@ -9,6 +9,9 @@ import { Platform } from 'react-native';
  *   (populated from environment variables). If a production unit is missing,
  *   that placement is disabled rather than falling back to a fake ID.
  * - Set ADS_FORCE_TEST_IDS=true to use test units in a release build for QA.
+ * - Set ADS_DEV_USE_PRODUCTION_IDS=true to use the production units in development builds.
+ *   Register the device in ADMOB_TEST_DEVICE_IDS first so its real ads are served as
+ *   "Test Ad" and taps don't count as invalid clicks.
  *
  * Never click production ads during testing.
  */
@@ -33,6 +36,8 @@ const TEST_UNITS: Record<'android' | 'ios', Record<Placement, string>> = {
 
 interface AdmobExtra {
   forceTestIds?: boolean;
+  devUseProductionIds?: boolean;
+  testDeviceIds?: string[];
   android?: Partial<Record<Placement, string | null>>;
   ios?: Partial<Record<Placement, string | null>>;
 }
@@ -43,7 +48,13 @@ const extra = (Constants.expoConfig?.extra?.admob ?? {}) as AdmobExtra;
 export const adsEnabled = Constants.expoConfig?.extra?.adsEnabled === true;
 const platform: 'android' | 'ios' = Platform.OS === 'ios' ? 'ios' : 'android';
 
-export const usingTestAds = adsEnabled && (__DEV__ || extra.forceTestIds === true);
+export const usingTestAds =
+  adsEnabled && (extra.forceTestIds === true || (__DEV__ && extra.devUseProductionIds !== true));
+
+/** AdMob test device IDs: real ad units on these devices are served as labelled test ads. */
+export const testDeviceIds: string[] = Array.isArray(extra.testDeviceIds)
+  ? extra.testDeviceIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+  : [];
 
 export function adUnitId(placement: Placement): string | null {
   if (usingTestAds) return TEST_UNITS[platform][placement];
