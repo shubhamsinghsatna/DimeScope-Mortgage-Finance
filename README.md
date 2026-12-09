@@ -157,7 +157,7 @@ Without it, the Firebase SDK isn't linked at all (`app.config.ts` and `react-nat
 
 **Analytics** (`src/services/analytics/analytics.ts`):
 - Collection starts **off** and consent mode starts **denied** (`firebase.json`). The app turns collection on only while Settings → "Share usage analytics" is on (default on), and grants consent only after Google's consent message (UMP) allows it. Advertising-ID collection is off.
-- Events: screen views (record ids replaced by `:id`), `calculator_view`, `calculation_saved`, `export_completed` (format), `update_prompt_shown` and `update_prompt_action`. **Never add parameters that could carry entered values, names or notes.**
+- Events: screen views (record ids replaced by `:id`), `calculator_view`, `calculation_saved`, `export_completed` (format), `update_prompt_shown`, `update_prompt_action` and `review_requested`. **Never add parameters that could carry entered values, names or notes.**
 - To watch events live from a development build: `adb shell setprop debug.firebase.analytics.app in.tfptechnologies.dimescope`, then Firebase console → Analytics → DebugView.
 
 **Store update via Remote Config** (`src/services/remoteConfig/remoteConfig.ts`, `src/services/updates/storeUpdate.ts`). Create these parameters in Firebase console → Remote Config, then publish:
@@ -172,6 +172,15 @@ Without it, the Firebase SDK isn't linked at all (`app.config.ts` and `react-nat
 - "Update" starts Google Play's in-app update (full screen when required), or opens the Play Store page if Play can't offer one yet.
 - Release builds fetch at most once an hour, so a change reaches users on their next launch after that; development builds fetch every launch.
 - Missing or 0 values mean no prompt.
+
+## In-app review
+
+`src/services/review/storeReview.ts` uses `expo-store-review` (Google Play In-App Review).
+
+- **What counts:** a calculation counts once per calculator visit, when the user changes an input and gets a valid result, or saves.
+- **When it asks:** after the **2nd** completed calculation, the review card is requested **once per install**. The request happens when the user leaves the calculator, so it never interrupts typing. If a full-screen ad started less than a minute earlier, it waits for the next calculation.
+- **What Google Play decides:** whether the card actually appears, since it limits how often a user sees it. The app is never told whether the user rated.
+- **Testing:** the card appears only for installs from Google Play, such as internal testing or internal app sharing. Development builds and sideloaded APKs request it, but nothing is shown.
 
 ## Offline behavior
 Everything except ads works in airplane mode: all calculators, search, saved scenarios, planning data, PDF/CSV export, backup/restore, and reminders. If ads can't load (offline, no consent, no fill), placements collapse and nothing waits on them.

@@ -168,6 +168,11 @@ export function showInterstitialAfterSave(placement: string): void {
   }, INTERSTITIAL_DELAY_MS);
 }
 
+/** Milliseconds since a full-screen ad last started (Infinity if none this launch). */
+export function msSinceFullScreenAd(): number {
+  return lastFullScreenAt === 0 ? Number.POSITIVE_INFINITY : Date.now() - lastFullScreenAt;
+}
+
 /** Test helper: forget cooldowns. */
 export function resetFullScreenAdsForTests(): void {
   lastFullScreenAt = 0;

@@ -75,7 +75,8 @@ export type AnalyticsEvent =
   | { name: 'calculation_saved'; params: { calculator_id: string } }
   | { name: 'export_completed'; params: { format: 'pdf' | 'csv' } }
   | { name: 'update_prompt_shown'; params: { kind: 'required' | 'optional' } }
-  | { name: 'update_prompt_action'; params: { kind: 'required' | 'optional'; action: 'update' | 'later' } };
+  | { name: 'update_prompt_action'; params: { kind: 'required' | 'optional'; action: 'update' | 'later' } }
+  | { name: 'review_requested'; params: { calculations: number } };
 
 /** Logs one of the app's known events. */
 export function track(event: AnalyticsEvent): void {
