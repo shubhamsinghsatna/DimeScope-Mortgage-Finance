@@ -86,7 +86,7 @@ Windows note: set `JAVA_HOME` to a JDK 17 install (e.g. `C:\Program Files\Java\j
 ```bash
 npx expo start --web
 ```
-On web there are no ads (the AdMob SDK is native-only). Data is stored in the browser with SQLite (OPFS). That requires cross-origin isolation headers, which `metro.config.js` sets for the dev server and the `expo-router` plugin in `app.config.ts` sets for hosted builds. Only one browser tab can have the database open at a time, so a second tab shows empty lists.
+On web there are no ads (the AdMob SDK is native-only). Data is stored in the browser with SQLite (OPFS). That requires cross-origin isolation headers, which `metro.config.js` sets for the dev server and the `expo-router` plugin in `app.json` sets for hosted builds. Only one browser tab can have the database open at a time, so a second tab shows empty lists.
 
 ### Build an APK manually
 ```bash
@@ -116,7 +116,7 @@ Production IDs live in a git-ignored **`.env`** file. Copy [.env.example](.env.e
 ```bash
 cp .env.example .env
 ```
-Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. [app.config.ts](app.config.ts) reads the variables below, and values set in your shell override `.env`. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
+Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded during the Gradle build. Static settings live in [app.json](app.json); [app.config.ts](app.config.ts) extends it and reads the variables below, and values set in your shell override `.env`. Keep a copy of your `.env` somewhere safe: it is not in git, but you can always re-copy the IDs from the AdMob console.
 
 | Variable | Purpose |
 |---|---|
