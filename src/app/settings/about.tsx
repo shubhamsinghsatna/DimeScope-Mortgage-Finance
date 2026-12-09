@@ -9,7 +9,6 @@ import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { LATEST_SCHEMA_VERSION } from '@/database/migrations';
 import { TAX_RULES_VERSION } from '@/domain/assumptions/taxRules';
-import { usingTestAds } from '@/services/ads/adConfig';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function AboutScreen() {
@@ -32,7 +31,6 @@ export default function AboutScreen() {
         </AppText>
         <AppText variant="caption" color="muted">
           Database schema v{LATEST_SCHEMA_VERSION} · Tax rules v{TAX_RULES_VERSION}
-          {usingTestAds ? ' · Test ads enabled' : ''}
         </AppText>
       </Card>
       {email ? <Button label="Contact support" icon="info" variant="secondary" onPress={() => void Linking.openURL(`mailto:${email}`)} /> : null}

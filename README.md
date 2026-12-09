@@ -25,7 +25,7 @@ An offline-first personal-finance calculator app for people in the United States
 
 | Concern | Choice |
 |---|---|
-| Runtime | Expo SDK **57** (React Native 0.86, React 19.2, New Architecture), development builds |
+| Runtime | Expo SDK **58** (React Native 0.88, React 19.3, New Architecture), development builds |
 | Language | TypeScript 6, `strict` + `noUncheckedIndexedAccess` |
 | Navigation | Expo Router (file-based, `src/app`) with a 5-tab layout |
 | State | Zustand (app state, drafts), React Hook Form (forms), Zod 4 (validation) |
@@ -127,16 +127,14 @@ Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded duri
 | `ADMOB_ANDROID_INTERSTITIAL_ID` | Interstitial unit, shown after saving a calculation |
 | `ADMOB_IOS_*` | iOS equivalents |
 | `ADS_ENABLED=false` | Build without ads |
-| `ADS_FORCE_TEST_IDS=true` | Use Google test units in a release build (internal QA) |
-| `ADS_DEV_USE_PRODUCTION_IDS` | `true` (default in `.env.example`): development builds use the real units too. `false` switches them to Google's test units |
 | `ADMOB_TEST_DEVICE_IDS` | Comma-separated AdMob test device IDs (from logcat). Real ads on these phones are labelled "Test Ad" and are safe to tap |
 
 Behavior:
-- **Development (`__DEV__`) always uses Google's published test units** ([src/services/ads/adConfig.ts](src/services/ads/adConfig.ts)).
-- A release build with a missing unit ID **disables that placement**. It never falls back to a fake or test ID.
-- Without a production App ID, Google's sample App ID is used so development builds don't crash.
-- **Release guard:** `pnpm run check:ads` fails if ads are on but the App ID is Google's test ID, an ad unit is missing or is a test unit, the IDs come from different AdMob accounts, or `ADS_FORCE_TEST_IDS` is set. `pnpm run build:android:release` runs it first, so always build the Play bundle with that script.
-- Never click your own production ads. Add your phone as a test device in AdMob (Settings → Test devices).
+- **Every build uses the production ad units**, development builds included ([src/services/ads/adConfig.ts](src/services/ads/adConfig.ts)). There are no test-unit switches.
+- **All IDs come from the environment** (`.env` locally, EAS environment variables for EAS builds). The project contains no fallback or sample IDs.
+- A missing unit ID **disables that placement**. A missing App ID builds the app **without the ad SDK** (app.config.ts and react-native.config.js agree), so it can't crash, and `check:ads` fails.
+- **Release guard:** `pnpm run check:ads` fails if ads are wanted but an ID is missing or malformed, the IDs come from different AdMob accounts, or they don't match the publisher in `docs/app-ads.txt` (which also catches sample IDs). `pnpm run build:android:release` runs it first, so always build the Play bundle with that script.
+- Never click your own production ads. Add every test phone to `ADMOB_TEST_DEVICE_IDS` (and in AdMob → Settings → Test devices) so its ads are labelled "Test Ad".
 
 Consent: on launch (after the UI is interactive) the app calls UMP `gatherConsent()`, initializes the SDK **only if `canRequestAds` is true**, sets a PG content rating, and requests non-personalized ads when the user enables *Limit ad personalization* or declines personalization in the consent form. Configure your GDPR and US state-privacy messages in the AdMob console (**Privacy & messaging**).
 

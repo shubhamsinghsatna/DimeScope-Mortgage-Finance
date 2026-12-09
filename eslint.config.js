@@ -19,7 +19,7 @@ module.exports = defineConfig([
   },
   {
     // Node CLI scripts (release checks) run outside the app and report to the terminal.
-    files: ['scripts/**/*.js'],
+    files: ['scripts/**/*.js', 'react-native.config.js'],
     languageOptions: { globals: { __dirname: 'readonly', require: 'readonly', module: 'writable', process: 'readonly' } },
     rules: { 'no-console': 'off' },
   },

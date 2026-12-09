@@ -11,7 +11,7 @@ import { Screen } from '@/components/ui/Screen';
 import { toast } from '@/components/ui/Toast';
 import { type ClearScope, BackupError, clearLocalData, exportBackup, parseBackup, restoreBackup } from '@/database/repositories/dataManagement';
 import { showPrivacyOptions, setLimitPersonalization, useAdsState } from '@/services/ads/adService';
-import { adsEnabled, usingTestAds } from '@/services/ads/adConfig';
+import { adsEnabled } from '@/services/ads/adConfig';
 import { ExportError, exportTextFile, pickTextFile } from '@/services/exports/share';
 import { cancelAllReminders } from '@/services/notifications/reminders';
 import { checkForUpdateManually } from '@/services/updates/inAppUpdates';
@@ -191,7 +191,7 @@ export default function SettingsTab() {
         <Divider inset={64} />
         <ListRow icon="book" title="Financial glossary" onPress={() => router.push('/glossary')} />
         <Divider inset={64} />
-        <ListRow icon="info" title="About DimeScope" subtitle={`Version ${Constants.expoConfig?.version ?? '1.0.0'}${usingTestAds ? ' · test ads' : ''}`} onPress={() => router.push('/settings/about')} />
+        <ListRow icon="info" title="About DimeScope" subtitle={`Version ${Constants.expoConfig?.version ?? '1.0.0'}`} onPress={() => router.push('/settings/about')} />
         {Platform.OS === 'android' ? (
           <>
             <Divider inset={64} />
