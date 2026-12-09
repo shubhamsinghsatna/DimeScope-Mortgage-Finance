@@ -42,6 +42,7 @@ pnpm run build:android:release       # runs check:ads, then ./gradlew bundleRele
   - Data collected by the app itself: **None.** Financial inputs stay on the device and are not transmitted.
   - Data collected by Google Analytics for Firebase (only while "Share usage analytics" is on): app interactions, device or other IDs (app-instance ID, Firebase installation ID; advertising-ID collection is off), app info and performance (diagnostics). Purpose: analytics. Collected, not shared. Optional for users (they can turn it off).
   - Data collected by Firebase Remote Config: device or other IDs (Firebase installation ID). Purpose: app functionality (update notices). Collected, not shared.
+  - Data collected by Expo Update (`expo-updates`): device or other IDs (the random EAS client ID), app info and performance (crash logs: the last launch error text, sent once). Purpose: app functionality. Collected by Expo as a service provider, so not "shared". Check https://docs.expo.dev/eas-update/store-privacy-declarations/ before submitting.
   - Data collected by the Google Mobile Ads SDK: device or other IDs (advertising ID), approximate location derived from IP, app interactions, diagnostics, and crash logs. Purposes: advertising or marketing, analytics, fraud prevention. Shared with Google.
   - Data encrypted in transit: yes (SDK uses HTTPS). Users can request deletion: in-app local deletion controls; ad data is subject to Google's controls.
 

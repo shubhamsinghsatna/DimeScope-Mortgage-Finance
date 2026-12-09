@@ -25,6 +25,7 @@
     "expo-status-bar": "~58.0.6",
     "expo-store-review": "~58.0.3",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.23",
     "lucide-react-native": "^1.53.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -65,6 +66,8 @@
     "prebuild:android": "expo prebuild --platform android --clean",
     "build:android:debug": "cd android && ./gradlew assembleDebug",
     "check:ads": "node scripts/check-ads-config.js",
+    "update:preview": "node scripts/check-update-config.js && npx -y eas-cli@latest update --channel preview --environment preview",
+    "update:production": "node scripts/check-update-config.js && npx -y eas-cli@latest update --channel production --environment production",
     "build:android:release": "pnpm run check:ads && cd android && ./gradlew bundleRelease"
   },
   "private": true,
