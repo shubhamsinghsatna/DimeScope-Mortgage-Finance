@@ -1,14 +1,30 @@
-// Ads are on from DimeScope 1.1.0. ADS_ENABLED=false keeps the AdMob SDK out of the native
-// build; this must match app.config.ts. Without this, a linked SDK with no AdMob App ID
-// in the manifest would crash at launch.
-const adsEnabled = process.env.ADS_ENABLED !== 'false';
+// Ads are on from DimeScope 1.1.0. The AdMob SDK is linked only when ads are enabled AND an
+// Android App ID is set, exactly like app.config.ts: a linked SDK with no App ID in the
+// manifest would crash at launch. ADS_ENABLED=false keeps it out on purpose.
+//
+// Load .env the same way Expo does (shell and EAS variables win), because autolinking can
+// run outside the Expo CLI. @expo/env is a dependency of expo (pnpm doesn't hoist it).
+const path = require('node:path');
+
+try {
+  const expoEnv = require(require.resolve('@expo/env', { paths: [path.dirname(require.resolve('expo/package.json'))] }));
+  expoEnv.loadProjectEnv(__dirname, { silent: true });
+} catch {
+  // No @expo/env: rely on variables already in the environment.
+}
+
+const has = (name) => (process.env[name] ?? '').trim().length > 0;
+const adsEnabled = process.env.ADS_ENABLED !== 'false' && has('ADMOB_ANDROID_APP_ID');
+// iOS needs its own App ID; until ADMOB_IOS_APP_ID is set, iOS builds leave the SDK out.
+const iosAds = adsEnabled && has('ADMOB_IOS_APP_ID');
 
 module.exports = {
-  dependencies: adsEnabled
-    ? {}
-    : {
-        'react-native-google-mobile-ads': {
-          platforms: { android: null, ios: null },
+  dependencies:
+    adsEnabled && iosAds
+      ? {}
+      : {
+          'react-native-google-mobile-ads': {
+            platforms: { ...(adsEnabled ? {} : { android: null }), ios: null },
+          },
         },
-      },
 };

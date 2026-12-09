@@ -30,12 +30,9 @@ export const testDeviceIds: string[] = Array.isArray(extra.testDeviceIds)
   ? extra.testDeviceIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
   : [];
 
-// Google's sample publisher. Its units are never requested.
-const SAMPLE_PUBLISHER = 'ca-app-pub-3940256099942544';
-
 export function adUnitId(placement: Placement): string | null {
   const id = extra[platform]?.[placement];
-  return typeof id === 'string' && id.startsWith('ca-app-pub-') && !id.startsWith(SAMPLE_PUBLISHER) ? id : null;
+  return typeof id === 'string' && id.startsWith('ca-app-pub-') ? id : null;
 }
 
 /** Ads are skipped entirely in Expo Go, which does not include the native AdMob SDK. */

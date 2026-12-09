@@ -131,9 +131,9 @@ Expo loads `.env` for `expo prebuild`, `expo start` and the config embedded duri
 
 Behavior:
 - **Every build uses the production ad units**, development builds included ([src/services/ads/adConfig.ts](src/services/ads/adConfig.ts)). There are no test-unit switches.
-- A missing unit ID **disables that placement**. Google's sample units are never requested, even if one is put in `.env`.
-- Without an App ID (CI, a clone without `.env`), a placeholder App ID keeps the native SDK from crashing; with no units configured, no ads are requested.
-- **Release guard:** `pnpm run check:ads` fails if ads are on but the App ID is Google's test ID, an ad unit is missing or is a test unit, or the IDs come from different AdMob accounts. `pnpm run build:android:release` runs it first, so always build the Play bundle with that script.
+- **All IDs come from the environment** (`.env` locally, EAS environment variables for EAS builds). The project contains no fallback or sample IDs.
+- A missing unit ID **disables that placement**. A missing App ID builds the app **without the ad SDK** (app.config.ts and react-native.config.js agree), so it can't crash, and `check:ads` fails.
+- **Release guard:** `pnpm run check:ads` fails if ads are wanted but an ID is missing or malformed, the IDs come from different AdMob accounts, or they don't match the publisher in `docs/app-ads.txt` (which also catches sample IDs). `pnpm run build:android:release` runs it first, so always build the Play bundle with that script.
 - Never click your own production ads. Add every test phone to `ADMOB_TEST_DEVICE_IDS` (and in AdMob → Settings → Test devices) so its ads are labelled "Test Ad".
 
 Consent: on launch (after the UI is interactive) the app calls UMP `gatherConsent()`, initializes the SDK **only if `canRequestAds` is true**, sets a PG content rating, and requests non-personalized ads when the user enables *Limit ad personalization* or declines personalization in the consent form. Configure your GDPR and US state-privacy messages in the AdMob console (**Privacy & messaging**).

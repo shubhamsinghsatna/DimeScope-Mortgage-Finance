@@ -28,13 +28,6 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * `pnpm run check:ads` (run by `build:android:release`) refuses to build a release.
  */
 
-// Only used when no App ID is set (CI, a fresh clone without .env). The native AdMob SDK
-// refuses to start without an App ID, so this placeholder keeps such builds from
-// crashing. No ad units are configured in that case, so no ads are requested, and
-// `pnpm run check:ads` blocks release builds that would use it.
-const PLACEHOLDER_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713";
-const PLACEHOLDER_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511";
-
 const clean = (value: string | undefined): string | undefined =>
   value && value.trim().length > 0 ? value.trim() : undefined;
 
@@ -62,8 +55,16 @@ const ENV = {
 };
 const env = (key: keyof typeof ENV): string | undefined => ENV[key];
 
-// Must match react-native.config.js.
-const ADS_ENABLED = env("ADS_ENABLED") !== "false";
+// Every AdMob ID comes from the environment; the project contains no fallback IDs.
+// Without an Android App ID the native SDK would crash at launch, so ads are switched off
+// for that build (no SDK, no AD_ID permission). Must match react-native.config.js.
+const ANDROID_APP_ID = env("ADMOB_ANDROID_APP_ID");
+const IOS_APP_ID = env("ADMOB_IOS_APP_ID");
+const ADS_REQUESTED = env("ADS_ENABLED") !== "false";
+const ADS_ENABLED = ADS_REQUESTED && ANDROID_APP_ID !== undefined;
+if (ADS_REQUESTED && !ADS_ENABLED) {
+  console.warn("[DimeScope] ADMOB_ANDROID_APP_ID is not set, so this build has no ads. Copy .env.example to .env and fill it in.");
+}
 
 const TEST_DEVICE_IDS = (env("ADMOB_TEST_DEVICE_IDS") ?? "")
   .split(",")
@@ -99,8 +100,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             [
               "react-native-google-mobile-ads",
               {
-                androidAppId: env("ADMOB_ANDROID_APP_ID") ?? PLACEHOLDER_ANDROID_APP_ID,
-                iosAppId: env("ADMOB_IOS_APP_ID") ?? PLACEHOLDER_IOS_APP_ID,
+                androidAppId: ANDROID_APP_ID,
+                ...(IOS_APP_ID ? { iosAppId: IOS_APP_ID } : {}),
                 // Do not start measurement until the app has evaluated consent.
                 delayAppMeasurementInit: true,
               },
