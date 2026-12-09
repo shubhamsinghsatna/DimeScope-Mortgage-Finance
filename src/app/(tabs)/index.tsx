@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } f
 import { CALCULATORS, CATEGORIES, QUICK_ACCESS_IDS, calculatorsInCategory, getCalculator, popularCalculators } from '@/calculators/registry';
 import type { AnyCalculator } from '@/calculators/types';
 import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { CalculatorTile, openCalculator } from '@/components/calculators/CalculatorCards';
 import { AppText } from '@/components/ui/AppText';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -171,12 +172,15 @@ export default function HomeScreen() {
       <SectionHeader title="Popular calculators" />
       <TileGrid items={popularCalculators().filter((c) => !QUICK_ACCESS_IDS.includes(c.id)).slice(0, 9)} />
 
-      {CATEGORIES.map((cat) => (
+      {CATEGORIES.map((cat, ci) => (
         <View key={cat.id} style={{ gap: spacing.sm }}>
           <SectionHeader title={cat.title} actionLabel="See all" onAction={() => router.push({ pathname: '/category/[id]', params: { id: cat.id } })} />
           <HorizontalList items={calculatorsInCategory(cat.id).slice(0, 8)} />
+          {ci === 1 ? <NativeAdCard /> : null}
         </View>
       ))}
+
+      <AdBanner placement="home-bottom" />
 
       <Card tone="soft" style={{ gap: spacing.sm }}>
         <AppText variant="subheading">Planning tools</AppText>

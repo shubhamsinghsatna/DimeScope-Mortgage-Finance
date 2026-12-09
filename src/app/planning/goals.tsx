@@ -2,6 +2,7 @@ import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { AdBanner } from '@/components/ads/AdBanner';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -140,6 +141,8 @@ export default function GoalsScreen() {
         <ListRow icon="sun" title="Retirement planner" subtitle="Project savings against your spending goal" onPress={() => router.push({ pathname: '/calculator/[id]', params: { id: 'retirement' } })} />
         <ListRow icon="layers" title="Debt payoff plan" subtitle="Snowball or avalanche" onPress={() => router.push({ pathname: '/calculator/[id]', params: { id: 'debt-avalanche' } })} />
       </Card>
+
+      <AdBanner placement="goals" />
 
       <Dialog
         visible={!!draft}

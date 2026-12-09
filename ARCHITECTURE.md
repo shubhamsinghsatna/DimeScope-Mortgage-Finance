@@ -62,7 +62,7 @@ Each calculator is a `CalculatorDefinition` ([src/calculators/types.ts](src/calc
 | `useDraftStore` | In-progress inputs per calculator | **Memory only** — inputs are written to disk only when the user saves |
 | `useTableViewerStore` | Table handed to the full-screen viewer | Memory |
 | `useAdsState` | Consent / readiness / personalization flags | Memory |
-| `useToast`, `useUnlockStore` | UI feedback, 24-hour rewarded unlock | Memory |
+| `useToast` | UI feedback | Memory |
 
 Screens re-query repositories on focus and whenever `dataRevision` changes.
 
@@ -85,9 +85,9 @@ Expo Router, `src/app`:
 `services/ads/adService.ts` is the only module that touches the SDK. It lazy-loads the native module (and skips it entirely in Expo Go), runs UMP `gatherConsent()`, falls back to cached consent offline, initializes only when `canRequestAds`, sets request configuration, and exposes request options (non-personalized when required). Components:
 - `AdBanner`: anchored adaptive banner in its own labeled block, rendered after results and away from inputs and buttons; collapses on failure.
 - `NativeAdCard`: native ad between Finance categories, visibly labeled "Ad".
-- `useRewardedUnlock`: an optional rewarded ad for the enhanced PDF layout; granted without an ad whenever ads are unavailable.
+- `fullScreenAds`: preloads one rewarded and one interstitial ad. `exportPdf`/`exportCsv` (and the shared text summary) play the rewarded ad first; closing it early cancels the export, and the export goes ahead when no ad is available. An interstitial follows a successful calculation save, at most once every 2 minutes after any full-screen ad.
 
-Interstitials are intentionally not used. Adding mediation (AppLovin MAX, Unity LevelPlay) means changing `adService` and the three ad components; calculator screens never import the SDK.
+Adding mediation (AppLovin MAX, Unity LevelPlay) means changing `adService`, `fullScreenAds` and the two ad components; calculator screens never import the SDK.
 
 ## Exports
 

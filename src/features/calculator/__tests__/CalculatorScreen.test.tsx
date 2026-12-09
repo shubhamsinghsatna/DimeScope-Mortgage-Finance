@@ -19,7 +19,6 @@ jest.mock('expo-router', () => ({
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/services/notifications/reminders', () => ({ scheduleSubscriptionReminders: jest.fn() }));
 jest.mock('@/services/exports/share', () => ({ exportPdf: jest.fn(), exportCsv: jest.fn(), ExportError: class extends Error {} }));
-jest.mock('@/components/ads/useRewardedUnlock', () => ({ useRewardedUnlock: (cb: () => void) => ({ request: cb, adRequired: false }) }));
 
 let db: ReturnType<typeof createNodeSqliteDb>;
 

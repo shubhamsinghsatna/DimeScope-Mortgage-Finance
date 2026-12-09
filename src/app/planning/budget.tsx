@@ -2,6 +2,7 @@ import { Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AdBanner } from '@/components/ads/AdBanner';
 import { FinancialChart } from '@/components/charts/FinancialChart';
 import { AppText } from '@/components/ui/AppText';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -151,6 +152,7 @@ export default function BudgetTracker() {
           })}
         </Card>
       )}
+      {entries.length > 0 ? <AdBanner placement="budget" /> : null}
 
       <Dialog
         visible={!!draft}

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { CATEGORIES, calculatorsInCategory } from '@/calculators/registry';
+import { AdBanner } from '@/components/ads/AdBanner';
 import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { CategoryCard } from '@/components/calculators/CalculatorCards';
 import { AppText } from '@/components/ui/AppText';
@@ -39,6 +40,7 @@ export default function FinanceTab() {
         <ListRow icon="creditCard" title="Loan tracker" subtitle="Record payments on loans you hold" onPress={() => router.push('/planning/loans')} />
         <ListRow icon="book" title="Financial glossary" subtitle="Plain-English definitions" onPress={() => router.push('/glossary')} />
       </Card>
+      <AdBanner placement="finance-tab" />
     </Screen>
   );
 }

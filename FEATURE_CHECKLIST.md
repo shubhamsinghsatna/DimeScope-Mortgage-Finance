@@ -108,8 +108,8 @@ Last updated: 2026-10-08. Automated suite: **378 tests in 11 suites passing**; `
 | UMP consent before init; cached-consent fallback offline | Implemented | Requires a device to verify |
 | Adaptive banners (home, results, saved, category, mortgage tab) | Implemented | |
 | Native ad (Finance tab, labeled "Ad") | Implemented | |
-| Optional rewarded unlock (enhanced PDF); free when ads are unavailable | Implemented | |
-| Interstitials | Not started (intentional) | Spec prefers banners/native; not used |
+| Rewarded ad before every PDF/CSV export and shared summary; export goes ahead when ads are unavailable | Implemented | |
+| Interstitial after saving a calculation (2-minute cap) | Implemented | Needs `ADMOB_ANDROID_INTERSTITIAL_ID` |
 | Privacy choices + "Limit ad personalization" (persisted, migration v2) | Implemented | |
 | App works when ads fail, offline, or in Expo Go | Implemented | Ad module is lazy-loaded; components collapse on failure |
 

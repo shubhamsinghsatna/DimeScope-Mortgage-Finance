@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { calculatorsInCategory } from '@/calculators/registry';
 import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAdCard } from '@/components/ads/NativeAdCard';
 import { CalculatorRow } from '@/components/calculators/CalculatorCards';
 import { AppText } from '@/components/ui/AppText';
 import { IconButton } from '@/components/ui/Button';
@@ -39,6 +40,7 @@ export default function MortgageTab() {
             return c ? <CalculatorRow key={id} calc={c} /> : null;
           })}
           {gi === 1 ? <AdBanner placement="mortgage-tab" /> : null}
+          {gi === GROUPS.length - 1 ? <NativeAdCard /> : null}
         </View>
       ))}
     </Screen>

@@ -38,8 +38,9 @@ if (!appId || appId.startsWith(TEST_PUBLISHER)) {
 
 // Expo's config loader serializes `null` in `extra` as `{}`, so accept only non-empty strings.
 const str = (v) => (typeof v === 'string' && v.length > 0 ? v : null);
-const units = Object.fromEntries(['banner', 'native', 'rewarded'].map((p) => [p, str(extra.admob?.android?.[p])]));
-for (const placement of ['banner', 'native', 'rewarded']) {
+const PLACEMENTS = ['banner', 'native', 'rewarded', 'interstitial'];
+const units = Object.fromEntries(PLACEMENTS.map((p) => [p, str(extra.admob?.android?.[p])]));
+for (const placement of PLACEMENTS) {
   const id = units[placement];
   if (!id) problems.push(`Ad unit "${placement}" is missing (set ADMOB_ANDROID_${placement.toUpperCase()}_ID in .env).`);
   else if (id.startsWith(TEST_PUBLISHER)) problems.push(`Ad unit "${placement}" is a TEST unit.`);

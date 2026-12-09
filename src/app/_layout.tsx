@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastHost } from '@/components/ui/Toast';
 import { ErrorState } from '@/components/ui/States';
 import { initializeAds, setLimitPersonalization } from '@/services/ads/adService';
+import { preloadFullScreenAds } from '@/services/ads/fullScreenAds';
 import { promptForUpdateOnLaunch } from '@/services/updates/inAppUpdates';
 import { useAppStore } from '@/stores/appStore';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -84,7 +85,7 @@ export default function RootLayout() {
     // Start consent + ads and the Play update check only after the UI is interactive; nothing waits on these.
     const start = () => {
       setLimitPersonalization(useAppStore.getState().preferences.limitAdPersonalization);
-      void initializeAds();
+      void initializeAds().then(preloadFullScreenAds);
       void promptForUpdateOnLaunch();
     };
     if (typeof requestIdleCallback === 'function') {
