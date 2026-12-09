@@ -105,6 +105,10 @@ Local alternative: [plugins/withReleaseSigning.js](plugins/withReleaseSigning.js
 ```bash
 cd android && ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
 ```
+**Code shrinking (R8).** Release builds are minified, obfuscated and resource-shrunk (`expo-build-properties` in `app.json`: `enableMinifyInReleaseBuilds`, `enableShrinkResourcesInReleaseBuilds`). Play needs this for its code-optimization check. The R8 mapping file is packed into the `.aab`, so Play Console de-obfuscates crash reports without a separate upload. Debug and development builds aren't minified, so test R8 with a `preview` or `production` build.
+
+Play's "deprecated edge-to-edge APIs" notice (`setStatusBarColor`, `setNavigationBarColor`, display-cutout modes) refers to code inside React Native and Google's Material library, not DimeScope's. The app only sets light or dark status bar icons with `expo-status-bar`. The notice is a warning, it doesn't block publishing, and it goes away as those libraries update.
+
 See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before publishing.
 
 ---
