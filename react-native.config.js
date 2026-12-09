@@ -1,4 +1,4 @@
-// Ads are on from DimeScope 1.1.0. The AdMob SDK is linked only when ads are enabled AND an
+// Ads are on from DimeScope 2.0.0. The AdMob SDK is linked only when ads are enabled AND an
 // Android App ID is set, exactly like app.config.ts: a linked SDK with no App ID in the
 // manifest would crash at launch. ADS_ENABLED=false keeps it out on purpose.
 //

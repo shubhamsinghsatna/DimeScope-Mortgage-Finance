@@ -21,7 +21,7 @@ interface AdmobExtra {
 
 const extra = (Constants.expoConfig?.extra?.admob ?? {}) as AdmobExtra;
 
-/** Build-time switch (ADS_ENABLED, on by default since 1.1.0; false builds without the ad SDK). */
+/** Build-time switch (ADS_ENABLED, on by default since 2.0.0; false builds without the ad SDK). */
 export const adsEnabled = Constants.expoConfig?.extra?.adsEnabled === true;
 const platform: 'android' | 'ios' = Platform.OS === 'ios' ? 'ios' : 'android';
 

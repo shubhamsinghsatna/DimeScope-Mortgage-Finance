@@ -2,7 +2,7 @@
   "expo": {
     "name": "DimeScope",
     "slug": "dimescope",
-    "version": "1.1.0",
+    "version": "2.0.0",
     "scheme": "dimescope",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "in.tfptechnologies.dimescope",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#008968",
         "foregroundImage": "./assets/android-icon-foreground.png",
