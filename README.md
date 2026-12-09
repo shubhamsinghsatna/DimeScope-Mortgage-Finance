@@ -182,6 +182,33 @@ Without it, the Firebase SDK isn't linked at all (`app.config.ts` and `react-nat
 - **What Google Play decides:** whether the card actually appears, since it limits how often a user sees it. The app is never told whether the user rated.
 - **Testing:** the card appears only for installs from Google Play, such as internal testing or internal app sharing. Development builds and sideloaded APKs request it, but nothing is shown.
 
+## OTA updates (EAS Update)
+
+`expo-updates` downloads JavaScript and asset changes without a Play release. The app checks for an update on launch, downloads it in the background, and runs it on the **next** launch.
+
+**What can and can't ship over the air.** JS code, text, styles and images can. Anything native needs a new build from Play: new or upgraded native packages, `app.json` native settings, permissions, the AdMob App ID, `google-services.json`, and versionCode. The runtime version takes care of this (see below). Play's policy also applies: an update may fix and improve the app, but must not change what the app is for.
+
+**Runtime version: `"policy": "fingerprint"`** (`app.json`). The runtime version is a hash of everything native, so an update only reaches builds with the same native code. Builds from before a native change keep the code they shipped with until the user installs the new Play version. `fingerprint.config.js` leaves `extra` (ad unit IDs, test device IDs and other JS-only env values) out of the hash, so changing one of those doesn't cut existing builds off. Check a build's runtime with `npx @expo/agent-cli status`.
+
+**Channels** (`eas.json`): `development`, `preview` and `production`, one per build profile.
+
+**Publish.** Always use these scripts. They pass the matching EAS environment, and refuse to publish if the AdMob IDs or `google-services.json` are missing, because an update carries the `extra` values that switch ads and Firebase on:
+
+```bash
+pnpm run update:preview --message "Fix rounding on the loan screen"
+```
+```bash
+pnpm run update:production --message "Fix rounding on the loan screen"
+```
+
+**Test.** Publish to `preview` first. Fully close and reopen a preview build: the first launch downloads the update and the second runs it. In a development build, open updates from the dev menu's Extensions tab.
+
+**Roll out gradually and roll back:**
+- `--rollout-percentage=10` on `update:production` sends the update to some users first.
+- `npx eas-cli update:edit` raises the percentage.
+- `npx eas-cli update:revert-update-rollout` cancels a rollout.
+- `npx eas-cli update:roll-back-to-embedded` returns everyone to the code that shipped in the build.
+
 ## Offline behavior
 Everything except ads works in airplane mode: all calculators, search, saved scenarios, planning data, PDF/CSV export, backup/restore, and reminders. If ads can't load (offline, no consent, no fill), placements collapse and nothing waits on them.
 
