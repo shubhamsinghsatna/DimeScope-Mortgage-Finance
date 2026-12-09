@@ -50,7 +50,6 @@ for (const placement of PLACEMENTS) {
 const publishers = new Set([appId, ...Object.values(units)].filter(Boolean).map((id) => id.split(/[~/]/)[0]));
 if (publishers.size > 1) problems.push(`App ID and ad units belong to different AdMob accounts: ${[...publishers].join(', ')}.`);
 
-if (extra.admob?.forceTestIds) problems.push('ADS_FORCE_TEST_IDS=true would show test ads in this release build.');
 
 // docs/app-ads.txt is the file to publish at the website root; its publisher must match the app.
 const fs = require('node:fs');

@@ -18,8 +18,6 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  *   ADMOB_ANDROID_BANNER_ID       ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
  *   ADMOB_ANDROID_NATIVE_ID       ...
  *   ADMOB_ANDROID_REWARDED_ID     ...
- *   ADS_FORCE_TEST_IDS=true       use test units even in a release build (internal QA)
- *   ADS_DEV_USE_PRODUCTION_IDS=true  use the real units in development builds too
  *   ADMOB_TEST_DEVICE_IDS         comma-separated AdMob test device IDs: real ads on these
  *                                 devices are served as "Test Ad" and are safe to tap
  *
@@ -30,9 +28,12 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * `pnpm run check:ads` (run by `build:android:release`) refuses to build a release.
  */
 
-// Google-published sample App IDs (https://developers.google.com/admob/android/test-ads).
-const TEST_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713";
-const TEST_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511";
+// Only used when no App ID is set (CI, a fresh clone without .env). The native AdMob SDK
+// refuses to start without an App ID, so this placeholder keeps such builds from
+// crashing. No ad units are configured in that case, so no ads are requested, and
+// `pnpm run check:ads` blocks release builds that would use it.
+const PLACEHOLDER_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713";
+const PLACEHOLDER_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 
 const clean = (value: string | undefined): string | undefined =>
   value && value.trim().length > 0 ? value.trim() : undefined;
@@ -55,8 +56,6 @@ const ENV = {
   ADMOB_IOS_REWARDED_ID: clean(process.env.ADMOB_IOS_REWARDED_ID),
   ADMOB_IOS_INTERSTITIAL_ID: clean(process.env.ADMOB_IOS_INTERSTITIAL_ID),
   ADS_ENABLED: clean(process.env.ADS_ENABLED),
-  ADS_FORCE_TEST_IDS: clean(process.env.ADS_FORCE_TEST_IDS),
-  ADS_DEV_USE_PRODUCTION_IDS: clean(process.env.ADS_DEV_USE_PRODUCTION_IDS),
   ADMOB_TEST_DEVICE_IDS: clean(process.env.ADMOB_TEST_DEVICE_IDS),
   SUPPORT_EMAIL: clean(process.env.SUPPORT_EMAIL),
   PRIVACY_POLICY_URL: clean(process.env.PRIVACY_POLICY_URL),
@@ -100,8 +99,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             [
               "react-native-google-mobile-ads",
               {
-                androidAppId: env("ADMOB_ANDROID_APP_ID") ?? TEST_ANDROID_APP_ID,
-                iosAppId: env("ADMOB_IOS_APP_ID") ?? TEST_IOS_APP_ID,
+                androidAppId: env("ADMOB_ANDROID_APP_ID") ?? PLACEHOLDER_ANDROID_APP_ID,
+                iosAppId: env("ADMOB_IOS_APP_ID") ?? PLACEHOLDER_IOS_APP_ID,
                 // Do not start measurement until the app has evaluated consent.
                 delayAppMeasurementInit: true,
               },
@@ -113,8 +112,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.extra,
       adsEnabled: ADS_ENABLED,
       admob: {
-        forceTestIds: env("ADS_FORCE_TEST_IDS") === "true",
-        devUseProductionIds: env("ADS_DEV_USE_PRODUCTION_IDS") === "true",
         testDeviceIds: TEST_DEVICE_IDS,
         android: {
           banner: env("ADMOB_ANDROID_BANNER_ID") ?? null,
