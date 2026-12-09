@@ -2,7 +2,7 @@
 
 ## 1. Identity & versioning
 - [ ] Confirm the Android package name (`in.tfptechnologies.dimescope`; override with `ANDROID_PACKAGE`). **It cannot change after the first upload.**
-- [ ] Set `version` in `app.config.ts` (user-visible, e.g. 1.0.0) and increment `ANDROID_VERSION_CODE` (integer) for every upload. EAS can auto-increment with `"autoIncrement": true` in `eas.json`.
+- [ ] Set `version` in `app.json` (user-visible, e.g. 1.1.0) and increase `android.versionCode` there (or set `ANDROID_VERSION_CODE`) for every upload. EAS can auto-increment with `"autoIncrement": true` in `eas.json`.
 - [ ] Replace placeholder assets if desired: `assets/icon.png`, adaptive icon layers, `splash-icon.png`.
 
 ## 2. Signing

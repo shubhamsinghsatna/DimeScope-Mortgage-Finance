@@ -3,6 +3,10 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 /**
  * DimeScope app configuration.
  *
+ * Everything static (name, version, icons, permissions, plugins) lives in app.json.
+ * Expo reads app.json first and passes it in as `config`; this file only adds the parts
+ * that depend on environment variables.
+ *
  * Ads (Google AdMob) are ON from version 1.1.0. Set ADS_ENABLED=false to build without
  * them: the AdMob SDK is then not linked at all (see react-native.config.js, which must
  * agree) and the AD_ID permission is removed.
@@ -15,6 +19,9 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  *   ADMOB_ANDROID_NATIVE_ID       ...
  *   ADMOB_ANDROID_REWARDED_ID     ...
  *   ADS_FORCE_TEST_IDS=true       use test units even in a release build (internal QA)
+ *
+ * Optional overrides of app.json values: IOS_BUNDLE_ID, ANDROID_PACKAGE,
+ * ANDROID_VERSION_CODE, SUPPORT_EMAIL. PRIVACY_POLICY_URL has no default.
  *
  * While an ID is missing, development builds use Google's TEST IDs (no revenue), and
  * `pnpm run check:ads` (run by `build:android:release`) refuses to build a release.
@@ -53,125 +60,65 @@ const env = (key: keyof typeof ENV): string | undefined => ENV[key];
 
 // Must match react-native.config.js.
 const ADS_ENABLED = env("ADS_ENABLED") !== "false";
-const PACKAGE_ID = "in.tfptechnologies.dimescope";
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...config,
-  name: "DimeScope",
-  slug: "dimescope",
-  version: "1.1.0",
-  scheme: "dimescope",
-  orientation: "default",
-  icon: "./assets/icon.png",
-  userInterfaceStyle: "automatic",
-  backgroundColor: "#F7F9FC",
-  ios: {
-    supportsTablet: true,
-    bundleIdentifier: env("IOS_BUNDLE_ID") ?? PACKAGE_ID,
-    infoPlist: {
-      ITSAppUsesNonExemptEncryption: false,
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const versionCode = env("ANDROID_VERSION_CODE");
+
+  return {
+    ...config,
+    name: config.name ?? "DimeScope",
+    slug: config.slug ?? "dimescope",
+    ios: {
+      ...config.ios,
+      bundleIdentifier: env("IOS_BUNDLE_ID") ?? config.ios?.bundleIdentifier,
     },
-  },
-  android: {
-    package: env("ANDROID_PACKAGE") ?? PACKAGE_ID,
-    // Must be higher than every versionCode already uploaded to Play (1.0.0 was 1).
-    versionCode: Number(env("ANDROID_VERSION_CODE") ?? 2),
-    adaptiveIcon: {
-      backgroundColor: "#008968",
-      foregroundImage: "./assets/android-icon-foreground.png",
-      backgroundImage: "./assets/android-icon-background.png",
-      monochromeImage: "./assets/android-icon-monochrome.png",
+    android: {
+      ...config.android,
+      package: env("ANDROID_PACKAGE") ?? config.android?.package,
+      // Must be higher than every versionCode already uploaded to Play (1.0.0 was 1).
+      versionCode: versionCode ? Number(versionCode) : config.android?.versionCode,
+      blockedPermissions: [
+        ...(config.android?.blockedPermissions ?? []),
+        // No advertising ID without ads.
+        ...(ADS_ENABLED ? [] : ["com.google.android.gms.permission.AD_ID"]),
+      ],
     },
-    predictiveBackGestureEnabled: false,
-    // Privacy by design: strip permissions the app never needs.
-    blockedPermissions: [
-      "android.permission.READ_EXTERNAL_STORAGE",
-      "android.permission.WRITE_EXTERNAL_STORAGE",
-      "android.permission.READ_MEDIA_IMAGES",
-      "android.permission.READ_MEDIA_VIDEO",
-      "android.permission.READ_MEDIA_AUDIO",
-      "android.permission.RECORD_AUDIO",
-      "android.permission.CAMERA",
-      "android.permission.ACCESS_FINE_LOCATION",
-      "android.permission.ACCESS_COARSE_LOCATION",
-      "android.permission.READ_CONTACTS",
-      "android.permission.SYSTEM_ALERT_WINDOW",
-      // No advertising ID without ads.
-      ...(ADS_ENABLED ? [] : ["com.google.android.gms.permission.AD_ID"]),
+    plugins: [
+      ...(config.plugins ?? []),
+      ...(ADS_ENABLED
+        ? [
+            [
+              "react-native-google-mobile-ads",
+              {
+                androidAppId: env("ADMOB_ANDROID_APP_ID") ?? TEST_ANDROID_APP_ID,
+                iosAppId: env("ADMOB_IOS_APP_ID") ?? TEST_IOS_APP_ID,
+                // Do not start measurement until the app has evaluated consent.
+                delayAppMeasurementInit: true,
+              },
+            ] as [string, Record<string, unknown>],
+          ]
+        : []),
     ],
-  },
-  web: {
-    favicon: "./assets/favicon.png",
-  },
-  plugins: [
-    [
-      "expo-router",
-      {
-        // Cross-origin isolation for expo-sqlite (SharedArrayBuffer) on web.
-        headers: {
-          "Cross-Origin-Embedder-Policy": "credentialless",
-          "Cross-Origin-Opener-Policy": "same-origin",
+    extra: {
+      ...config.extra,
+      adsEnabled: ADS_ENABLED,
+      admob: {
+        forceTestIds: env("ADS_FORCE_TEST_IDS") === "true",
+        android: {
+          banner: env("ADMOB_ANDROID_BANNER_ID") ?? null,
+          native: env("ADMOB_ANDROID_NATIVE_ID") ?? null,
+          rewarded: env("ADMOB_ANDROID_REWARDED_ID") ?? null,
+          interstitial: env("ADMOB_ANDROID_INTERSTITIAL_ID") ?? null,
+        },
+        ios: {
+          banner: env("ADMOB_IOS_BANNER_ID") ?? null,
+          native: env("ADMOB_IOS_NATIVE_ID") ?? null,
+          rewarded: env("ADMOB_IOS_REWARDED_ID") ?? null,
+          interstitial: env("ADMOB_IOS_INTERSTITIAL_ID") ?? null,
         },
       },
-    ],
-    "expo-sqlite",
-    [
-      "expo-splash-screen",
-      {
-        image: "./assets/splash-icon.png",
-        imageWidth: 160,
-        resizeMode: "contain",
-        backgroundColor: "#F7F9FC",
-        dark: { image: "./assets/splash-icon.png", backgroundColor: "#101820" },
-      },
-    ],
-    [
-      "expo-notifications",
-      {
-        color: "#008968",
-      },
-    ],
-    "@react-native-community/datetimepicker",
-    "expo-sharing",
-    "expo-status-bar",
-    // Local release signing with the Play upload key (no-op unless the Gradle properties exist).
-    "./plugins/withReleaseSigning",
-    ...(ADS_ENABLED
-      ? [
-          [
-            "react-native-google-mobile-ads",
-            {
-              androidAppId: env("ADMOB_ANDROID_APP_ID") ?? TEST_ANDROID_APP_ID,
-              iosAppId: env("ADMOB_IOS_APP_ID") ?? TEST_IOS_APP_ID,
-              // Do not start measurement until the app has evaluated consent.
-              delayAppMeasurementInit: true,
-            },
-          ] as [string, Record<string, unknown>],
-        ]
-      : []),
-  ],
-  experiments: {
-    typedRoutes: false,
-  },
-  extra: {
-    adsEnabled: ADS_ENABLED,
-    admob: {
-      forceTestIds: env("ADS_FORCE_TEST_IDS") === "true",
-      android: {
-        banner: env("ADMOB_ANDROID_BANNER_ID") ?? null,
-        native: env("ADMOB_ANDROID_NATIVE_ID") ?? null,
-        rewarded: env("ADMOB_ANDROID_REWARDED_ID") ?? null,
-        interstitial: env("ADMOB_ANDROID_INTERSTITIAL_ID") ?? null,
-      },
-      ios: {
-        banner: env("ADMOB_IOS_BANNER_ID") ?? null,
-        native: env("ADMOB_IOS_NATIVE_ID") ?? null,
-        rewarded: env("ADMOB_IOS_REWARDED_ID") ?? null,
-        interstitial: env("ADMOB_IOS_INTERSTITIAL_ID") ?? null,
-      },
+      supportEmail: env("SUPPORT_EMAIL") ?? config.extra?.supportEmail,
+      privacyPolicyUrl: env("PRIVACY_POLICY_URL") ?? null,
     },
-    developerName: "TFP Technologies",
-    supportEmail: env("SUPPORT_EMAIL") ?? "tech@tfptechnologies.in",
-    privacyPolicyUrl: env("PRIVACY_POLICY_URL") ?? null,
-  },
-});
+  };
+};
